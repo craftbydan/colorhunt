@@ -85,4 +85,47 @@ describe('BrowsePage', () => {
       expect(await listFavorites()).toHaveLength(0)
     })
   })
+
+  it('finds palettes by colour, disables sort, and clears back to previous order', async () => {
+    const user = userEvent.setup()
+    const router = renderAt('/')
+
+    const initialFirst = screen.getAllByRole('article')[0]?.getAttribute('aria-label')
+
+    await user.type(screen.getByLabelText('Find by colour'), '#ff0000')
+    await user.click(screen.getByRole('button', { name: 'Find' }))
+
+    expect(router.state.location.search).toBe('?color=FF0000')
+    expect(screen.getByText('Sorted by closest colour')).toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Sort palettes' })).toBeDisabled()
+
+    await user.click(screen.getByRole('button', { name: 'Clear' }))
+
+    expect(router.state.location.search).toBe('')
+    expect(screen.queryByText('Sorted by closest colour')).not.toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Sort palettes' })).toBeEnabled()
+    expect(screen.getAllByRole('article')[0]?.getAttribute('aria-label')).toBe(initialFirst)
+  })
+
+  it('shows alert on invalid colour search and leaves list unchanged', async () => {
+    const user = userEvent.setup()
+    renderAt('/')
+
+    const initialLabels = screen.getAllByRole('article').map((el) => el.getAttribute('aria-label'))
+
+    await user.type(screen.getByLabelText('Find by colour'), '#12G')
+    await user.click(screen.getByRole('button', { name: 'Find' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Enter a hex like #1A2B3C.')
+    const afterLabels = screen.getAllByRole('article').map((el) => el.getAttribute('aria-label'))
+    expect(afterLabels).toEqual(initialLabels)
+  })
+
+  it('ignores invalid color query param in URL without crashing', () => {
+    renderAt('/?color=zzz')
+
+    expect(screen.queryByText('Sorted by closest colour')).not.toBeInTheDocument()
+    expect(screen.getByRole('combobox', { name: 'Sort palettes' })).toBeEnabled()
+    expect(screen.getAllByRole('article')).toHaveLength(24)
+  })
 })

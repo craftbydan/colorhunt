@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { TAG_LABELS, TAGS, type Tag } from '../data/tags'
 import { createCustomPalette, getCustomPalette, updateCustomPalette } from '../db/palettes-repo'
 import { CustomPaletteInputSchema, MAX_TAGS } from '../db/schema'
+import { generateHarmony, HARMONY_MODES, type HarmonyMode } from '../lib/color-ops'
 import { normalizeHex } from '../lib/hex'
 
 const DEFAULT_COLORS: [string, string, string, string] = [
@@ -11,6 +12,14 @@ const DEFAULT_COLORS: [string, string, string, string] = [
   '#E9C46A',
   '#E76F51',
 ]
+
+const HARMONY_MODE_LABELS: Record<HarmonyMode, string> = {
+  analogous: 'Analogous',
+  complementary: 'Complementary',
+  triadic: 'Triadic',
+  tetradic: 'Tetradic',
+  monochrome: 'Monochrome',
+}
 
 function pickerValue(raw: string): string {
   return normalizeHex(raw)?.toLowerCase() ?? '#000000'
@@ -25,6 +34,7 @@ export function EditorPage() {
   const [name, setName] = useState('')
   const [colors, setColors] = useState<[string, string, string, string]>([...DEFAULT_COLORS])
   const [tags, setTags] = useState<Tag[]>([])
+  const [harmonyMode, setHarmonyMode] = useState<HarmonyMode>('analogous')
   const [errors, setErrors] = useState<string[]>([])
 
   const loadState: 'loading' | 'ready' | 'not-found' =
@@ -73,6 +83,17 @@ export function EditorPage() {
     if (normalized !== null) {
       setColorAt(index, normalized)
     }
+  }
+
+  function handleGenerateHarmony() {
+    const normalized = normalizeHex(colors[0])
+    if (normalized === null) {
+      setErrors(['Fix colour 1 before generating.'])
+      return
+    }
+    const generated = generateHarmony(normalized, harmonyMode)
+    setColors([normalized, generated[1], generated[2], generated[3]])
+    setErrors([])
   }
 
   function toggleTag(tag: Tag) {
@@ -218,6 +239,30 @@ export function EditorPage() {
                 </div>
               )
             })}
+          </div>
+          <div className="flex flex-wrap items-end gap-2 pt-1">
+            <label className="flex flex-col gap-1 text-sm font-medium text-neutral-700">
+              <span>Harmony rule</span>
+              <select
+                aria-label="Harmony rule"
+                value={harmonyMode}
+                onChange={(event) => setHarmonyMode(event.target.value as HarmonyMode)}
+                className="min-h-11 rounded-md border border-neutral-300 bg-white px-3 text-sm text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
+              >
+                {HARMONY_MODES.map((mode) => (
+                  <option key={mode} value={mode}>
+                    {HARMONY_MODE_LABELS[mode]}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button
+              type="button"
+              onClick={handleGenerateHarmony}
+              className="min-h-11 rounded-md border border-neutral-300 bg-white px-4 text-sm font-medium text-neutral-900 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
+            >
+              Generate from colour 1
+            </button>
           </div>
         </fieldset>
 

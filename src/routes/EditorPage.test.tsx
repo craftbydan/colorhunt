@@ -109,4 +109,47 @@ describe('EditorPage', () => {
     expect(screen.queryByRole('button', { name: 'Save palette' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Back to library' })).toBeInTheDocument()
   })
+
+  it('generates colours 2-4 from colour 1 while preserving colour 1 and name', async () => {
+    const user = userEvent.setup()
+    renderAt('/palettes/new')
+
+    await user.type(screen.getByLabelText('Name'), 'My Harmony')
+    const c1 = screen.getByLabelText('Colour 1 hex')
+    const c2 = screen.getByLabelText('Colour 2 hex')
+    const c3 = screen.getByLabelText('Colour 3 hex')
+    const c4 = screen.getByLabelText('Colour 4 hex')
+
+    const prevC2 = (c2 as HTMLInputElement).value
+    const prevC3 = (c3 as HTMLInputElement).value
+    const prevC4 = (c4 as HTMLInputElement).value
+
+    await user.clear(c1)
+    await user.type(c1, '#3366CC')
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Harmony rule' }), 'triadic')
+    await user.click(screen.getByRole('button', { name: 'Generate from colour 1' }))
+
+    expect(screen.getByLabelText('Name')).toHaveValue('My Harmony')
+    expect(c1).toHaveValue('#3366CC')
+    expect((c2 as HTMLInputElement).value).not.toBe(prevC2)
+    expect((c3 as HTMLInputElement).value).not.toBe(prevC3)
+    expect((c4 as HTMLInputElement).value).not.toBe(prevC4)
+  })
+
+  it('shows alert and changes nothing when generating from invalid colour 1', async () => {
+    const user = userEvent.setup()
+    renderAt('/palettes/new')
+
+    const c1 = screen.getByLabelText('Colour 1 hex')
+    const c2 = screen.getByLabelText('Colour 2 hex')
+    const prevC2 = (c2 as HTMLInputElement).value
+
+    await user.clear(c1)
+    await user.type(c1, '#12G')
+    await user.click(screen.getByRole('button', { name: 'Generate from colour 1' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Fix colour 1 before generating.')
+    expect(c1).toHaveValue('#12G')
+    expect(c2).toHaveValue(prevC2)
+  })
 })

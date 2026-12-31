@@ -4,6 +4,7 @@ import { TAG_LABELS } from '../data/tags'
 import type { Hex, Palette } from '../db/schema'
 import { copyText } from '../lib/clipboard'
 import { readableTextOn } from '../lib/color'
+import { EXPORT_FORMAT_LABELS, type ExportFormat, exportPalette } from '../lib/export-formats'
 
 export interface PaletteCardProps {
   palette: Palette
@@ -12,7 +13,13 @@ export interface PaletteCardProps {
   onToggleFavorite: (id: string) => void
 }
 
-type CopyStatus = { kind: 'copied'; hex: Hex } | { kind: 'failed' } | null
+const EXPORT_FORMATS: readonly ExportFormat[] = ['css', 'json', 'tailwind', 'text']
+
+type CopyStatus =
+  | { kind: 'copied'; hex: Hex }
+  | { kind: 'copied-format'; label: string }
+  | { kind: 'failed' }
+  | null
 
 export function PaletteCard({
   palette,
@@ -26,6 +33,16 @@ export function PaletteCard({
     const ok = await copyText(hex)
     if (ok) {
       setCopyStatus({ kind: 'copied', hex })
+    } else {
+      setCopyStatus({ kind: 'failed' })
+    }
+  }
+
+  async function handleCopyFormat(format: ExportFormat) {
+    const text = exportPalette(palette.colors, format)
+    const ok = await copyText(text)
+    if (ok) {
+      setCopyStatus({ kind: 'copied-format', label: EXPORT_FORMAT_LABELS[format] })
     } else {
       setCopyStatus({ kind: 'failed' })
     }
@@ -83,12 +100,36 @@ export function PaletteCard({
         </button>
       </div>
 
+      <div className="px-3 pb-2">
+        <details className="text-xs text-neutral-700">
+          <summary className="flex min-h-11 cursor-pointer items-center font-medium select-none hover:text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900">
+            Copy as…
+          </summary>
+          <div className="grid grid-cols-2 gap-1.5 pt-1 pb-2">
+            {EXPORT_FORMATS.map((format) => (
+              <button
+                key={format}
+                type="button"
+                onClick={() => {
+                  void handleCopyFormat(format)
+                }}
+                className="min-h-11 rounded-md border border-neutral-200 bg-neutral-50 px-2 text-xs font-medium text-neutral-800 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
+              >
+                {EXPORT_FORMAT_LABELS[format]}
+              </button>
+            ))}
+          </div>
+        </details>
+      </div>
+
       <p role="status" aria-live="polite" className="min-h-5 px-3 pb-2 text-xs text-neutral-700">
         {copyStatus?.kind === 'copied'
           ? `Copied ${copyStatus.hex}`
-          : copyStatus?.kind === 'failed'
-            ? 'Copy failed. Select the hex text and copy it manually.'
-            : ''}
+          : copyStatus?.kind === 'copied-format'
+            ? `Copied as ${copyStatus.label}`
+            : copyStatus?.kind === 'failed'
+              ? 'Copy failed. Select the hex text and copy it manually.'
+              : ''}
       </p>
     </article>
   )

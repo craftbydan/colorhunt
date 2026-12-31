@@ -53,4 +53,33 @@ describe('PaletteCard', () => {
     await user.click(favButton)
     expect(onToggleFavorite).toHaveBeenCalledWith('s-001')
   })
+
+  it('copies palette as Tailwind theme format from Copy as menu', async () => {
+    const user = userEvent.setup()
+    const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue(undefined)
+
+    render(<PaletteCard palette={samplePalette} isFavorite={false} onToggleFavorite={vi.fn()} />)
+
+    await user.click(screen.getByText('Copy as…'))
+    await user.click(screen.getByRole('button', { name: 'Tailwind theme' }))
+
+    expect(writeText).toHaveBeenCalledWith(
+      `@theme {\n  --color-palette-1: #AABBCC;\n  --color-palette-2: #112233;\n  --color-palette-3: #FFFFFF;\n  --color-palette-4: #000000;\n}`,
+    )
+    expect(await screen.findByRole('status')).toHaveTextContent('Copied as Tailwind theme')
+  })
+
+  it('shows failure message when Copy as clipboard write rejects', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(navigator.clipboard, 'writeText').mockRejectedValue(new Error('Denied'))
+
+    render(<PaletteCard palette={samplePalette} isFavorite={false} onToggleFavorite={vi.fn()} />)
+
+    await user.click(screen.getByText('Copy as…'))
+    await user.click(screen.getByRole('button', { name: 'Tailwind theme' }))
+
+    const status = await screen.findByRole('status')
+    expect(status).toHaveTextContent('Copy failed. Select the hex text and copy it manually.')
+    expect(status).not.toHaveTextContent('Copied as')
+  })
 })
