@@ -6,7 +6,7 @@ test.describe('core user flows', () => {
   })
 
   test('browse, filter by Ocean, and copy swatch hex to clipboard', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('./')
     await page.getByRole('button', { name: 'Ocean' }).click()
 
     const firstSwatch = page.getByRole('article').first().locator('button').first()
@@ -22,7 +22,7 @@ test.describe('core user flows', () => {
   })
 
   test('favourite persists across reload and appears in Library Favourites', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('./')
     const firstFav = page.getByRole('button', { name: 'Favourite palette' }).first()
     await expect(firstFav).toHaveAttribute('aria-pressed', 'false')
 
@@ -43,7 +43,7 @@ test.describe('core user flows', () => {
   })
 
   test('create, edit, and delete a custom palette', async ({ page }) => {
-    await page.goto('/palettes/new')
+    await page.goto('palettes/new')
     await page.getByLabel('Name').fill('E2E Dusk')
     await page.getByRole('button', { name: 'Save palette' }).click()
 
@@ -64,7 +64,7 @@ test.describe('core user flows', () => {
   })
 
   test('backup round trip restores deleted custom palette', async ({ page }) => {
-    await page.goto('/palettes/new')
+    await page.goto('palettes/new')
     await page.getByLabel('Name').fill('Backup Me')
     await page.getByRole('button', { name: 'Save palette' }).click()
     await expect(page.getByRole('heading', { name: 'Backup Me' })).toBeVisible()
@@ -109,7 +109,7 @@ test.describe('core user flows', () => {
   })
 
   test('invalid backup file shows alert and leaves data unchanged', async ({ page }) => {
-    await page.goto('/palettes/new')
+    await page.goto('palettes/new')
     await page.getByLabel('Name').fill('Keep Me')
     await page.getByRole('button', { name: 'Save palette' }).click()
     await expect(page.getByRole('heading', { name: 'Keep Me' })).toBeVisible()
@@ -139,7 +139,7 @@ test.describe('core user flows', () => {
   })
 
   test('unknown route renders Page not found', async ({ page }) => {
-    await page.goto('/nope')
+    await page.goto('nope')
     await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
     await page.getByRole('link', { name: 'Browse palettes' }).click()
     await expect(page.getByRole('heading', { name: 'Browse palettes' })).toBeVisible()

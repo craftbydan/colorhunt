@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
-const URLS = ['/', '/library', '/library?tab=mine', '/library?tab=backup', '/palettes/new'] as const
+const URLS = ['./', 'library', 'library?tab=mine', 'library?tab=backup', 'palettes/new'] as const
 const THEMES = ['light', 'dark'] as const
 
 test.describe('accessibility checks', () => {

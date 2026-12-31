@@ -48,4 +48,16 @@ describe('App navigation', () => {
     expect(await screen.findByRole('heading', { name: 'Browse palettes' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/')
   })
+
+  it('renders under the configured basename', async () => {
+    const basename = import.meta.env.BASE_URL
+    const router = createMemoryRouter(routes, {
+      basename,
+      initialEntries: [`${basename}library`],
+    })
+    render(<RouterProvider router={router} />)
+
+    expect(await screen.findByRole('heading', { name: 'Library' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/library')
+  })
 })

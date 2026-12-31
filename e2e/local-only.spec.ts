@@ -30,7 +30,7 @@ test.describe('local-only and offline behaviour', () => {
     })
 
     // Browse and perform copy + favourite
-    await page.goto('/')
+    await page.goto('./')
     const firstCard = page.getByRole('article').first()
     await expect(firstCard).toBeVisible()
 
@@ -44,15 +44,15 @@ test.describe('local-only and offline behaviour', () => {
     await expect(firstFav).toHaveAttribute('aria-pressed', 'true')
 
     // Visit Library and Backup
-    await page.goto('/library')
+    await page.goto('library')
     await expect(page.getByRole('heading', { name: 'Library' })).toBeVisible()
     await expect(page.getByRole('article')).toHaveCount(1)
 
-    await page.goto('/library?tab=backup')
+    await page.goto('library?tab=backup')
     await expect(page.getByRole('button', { name: 'Export backup' })).toBeVisible()
 
     // Visit editor and create a custom palette
-    await page.goto('/palettes/new')
+    await page.goto('palettes/new')
     await page.getByLabel('Name').fill('Local Check')
     await page.getByRole('button', { name: 'Save palette' }).click()
     await expect(page).toHaveURL(/\/library\?tab=mine$/)
@@ -63,7 +63,7 @@ test.describe('local-only and offline behaviour', () => {
     expect(externalUrls).toEqual([])
 
     // Go offline and verify client-side navigation + IndexedDB write still work
-    await page.goto('/')
+    await page.goto('./')
     const browseFav = page
       .getByRole('article')
       .first()

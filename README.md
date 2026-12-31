@@ -1,91 +1,58 @@
 # colorhunt
 
-A single-user, local-only personal colour-palette web app for browsing, saving, creating, and exporting 4-colour palettes.
-Everything runs in your browser on your own machine with no backend, no accounts, and no network requests at runtime.
+A real-world colour hunt game where you find and photograph things that match a target colour, alone, with friends, or in a daily global hunt.
 
-## Requirements
+**Live**: https://craftbydan.github.io/colorhunt/
 
-- Node.js ≥ 22.12.0 (`engine-strict=true` is enabled in `.npmrc`)
-- npm
+![colorhunt home screen](docs/screenshot.png)
 
-## Quick start
+Screenshot coming soon.
+
+## How to play
+
+1. Receive a target colour with a human-readable name.
+2. Find something nearby of that colour and photograph it.
+3. Score points based on how closely your photo matches the target colour.
+
+Modes—Solo, With friends (peer-to-peer rooms), and Global daily colour—arrive during v2. No backend or accounts are required.
+
+## Run locally
+
+Requires Node.js >= 22.12.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open http://localhost:5173 in your browser.
+Open http://localhost:5173/colorhunt/.
 
-## Production-style run
+To run the production build locally:
 
 ```bash
 npm run start
 ```
 
-This builds the app into `dist/` and serves it locally at http://localhost:4173.
+Open http://localhost:4173/colorhunt/.
 
-## Where your data lives
-
-Your favourites and custom palettes are stored in your browser's **IndexedDB** under the exact origin you open (`scheme + host + port`):
-
-- `http://localhost:5173` (development server) and `http://localhost:4173` (preview/production build) have **separate** libraries.
-- Clearing site data in your browser deletes your saved palettes and favourites.
-- Use **Library → Backup** to export a JSON backup file and import it again whenever you switch origins or want a safe copy.
-
-Your theme preference (`system`, `light`, or `dark`) is stored in `localStorage` under `colorhunt:theme`.
-
-## Scripts
-
-| Script                  | Purpose                                                                   |
-| ----------------------- | ------------------------------------------------------------------------- |
-| `npm run dev`           | Start the Vite development server on `http://localhost:5173`              |
-| `npm run build`         | Type-check and build the production bundle into `dist/`                   |
-| `npm run preview`       | Serve the existing `dist/` build on `http://localhost:4173`               |
-| `npm run start`         | Build and serve the production bundle on `http://localhost:4173`          |
-| `npm run typecheck`     | Run TypeScript type checking (`tsc -b`)                                   |
-| `npm run lint`          | Run ESLint across the project                                             |
-| `npm run lint:fix`      | Run ESLint and automatically fix issues where possible                    |
-| `npm run format`        | Format all files with Prettier                                            |
-| `npm run format:check`  | Check formatting with Prettier without modifying files                    |
-| `npm run test`          | Run unit and component tests once with Vitest                             |
-| `npm run test:watch`    | Run Vitest in watch mode                                                  |
-| `npm run test:coverage` | Run Vitest with V8 coverage reporting                                     |
-| `npm run e2e`           | Run Playwright end-to-end tests against `http://localhost:5173`           |
-| `npm run e2e:preview`   | Build and run Playwright end-to-end tests against `http://localhost:4173` |
-| `npm run check`         | Run typecheck, lint, format check, unit tests, and production build       |
+Camera access requires HTTPS or `localhost`.
 
 ## Testing
 
 ```bash
 npm run check
-npx playwright install chromium
+npm run test:coverage
 npm run e2e
 npm run e2e:preview
 ```
 
-On Windows PowerShell, run the preview E2E suite with:
+## Deploy
 
-```powershell
-$env:E2E_TARGET="preview"; npm run e2e
-```
+Every push to `main` runs the GitHub Actions workflow in `.github/workflows/deploy.yml`, which checks, builds, and publishes `dist/` to GitHub Pages.
 
-## Phone testing
+- Set **Settings → Pages → Build and deployment → Source** to **GitHub Actions**.
+- Deep links (such as `/colorhunt/r/ABCDE`) are served via a `404.html` copy of `index.html`.
 
-To test on a phone on the same local network, opt in explicitly with:
+## Licence
 
-```bash
-npm run dev -- --host
-```
-
-This is not the default. Note that copy-to-clipboard will not work over plain-HTTP LAN addresses because browsers require a secure context (`localhost` or HTTPS) for the Clipboard API.
-
-## Troubleshooting
-
-- **Port 5173 or 4173 is already in use:** Both servers use `strictPort: true` and exit non-zero by design instead of silently picking another port. Stop the other process using that port and re-run.
-- **Blank "Storage unavailable" screen:** In **Chrome**, allow site data / cookies for `localhost` (Settings → Privacy and security → Site settings → On-device site data) and make sure you are not blocking IndexedDB in the current profile or Incognito window.
-- **Library looks empty after switching ports:** IndexedDB is scoped per origin, so `http://localhost:5173` and `http://localhost:4173` do not share data. Export your backup from the original URL and import it via **Library → Backup** on the new one.
-
-## Privacy
-
-colorhunt makes no external network requests at runtime, includes no analytics or telemetry, and never sends your palettes or preferences off your machine. Once loaded, in-app navigation and palette edits continue to work even if you go offline.
+MIT

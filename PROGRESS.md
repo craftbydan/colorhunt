@@ -10,6 +10,17 @@
 | 5 | Design pass (responsive at 390px and 1440px, light and dark) | done | d3bf2c6 | `@fontsource-variable/inter@6.0.2`, `@playwright/test@1.66.1`; both design skills loaded |
 | 6 | Testing and hardening | done | 0c0cbf7 | `@axe-core/playwright@4.14.1`; 96.07% line coverage; 52/52 E2E + axe pass, 0 skipped |
 | 7 | Run locally | done | 8a25e0b | `.npmrc`, `start`, `e2e:preview`, localhost-only, `local-only.spec.ts`, `persistence.spec.ts`, `README.md`; 58/58 E2E pass on both dev & preview |
+| 8 | Deploy to GitHub Pages, MIT licence and game README | done | — | `/colorhunt/` base, `404.html` fallback, MIT `LICENSE`, game `README.md`, placeholder `docs/screenshot.png` |
+| 9 | Pivot to the game shell, routes and nickname | in_progress | — | |
+| 10 | Target colours, names, seeded randomness and the daily colour | pending | | |
+| 11 | Camera capture, reticle sampling and fallbacks | pending | | |
+| 12 | Scoring, attempts and the results screen | pending | | |
+| 13 | Design refresh with curated libraries and motion | pending | | |
+| 14 | Friends rooms with Trystero | pending | | |
+| 15 | Global daily room and streaks | pending | | |
+| 16 | History, personal bests and shareable result card | pending | | |
+| 17 | Installable PWA and offline play for solo and daily | pending | | |
+| 18 | Final testing, hardening, screenshot and README | pending | | |
 
 ## What exists now
 - Complete local-only `colorhunt` web app: 96 original 4-colour palettes, tag filter, lightness sort, ΔE2000 colour search, one-click hex & CSS/JSON/Tailwind/text export, favourites, custom palette CRUD with OKLCH harmony generator, JSON backup export/import, light/dark/system theme with self-hosted Inter font, responsive 390px & 1440px layouts, error boundary, storage gate, corrupt-row skipping, and `README.md`.

@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-const URLS = ['/', '/library', '/library?tab=backup', '/palettes/new'] as const
+const URLS = ['./', 'library', 'library?tab=backup', 'palettes/new'] as const
 
 test.describe('responsive layout and theme', () => {
   for (const path of URLS) {
@@ -16,7 +16,7 @@ test.describe('responsive layout and theme', () => {
   }
 
   test('browse grid has expected column count in the first row', async ({ page }, testInfo) => {
-    await page.goto('/')
+    await page.goto('./')
     const cards = page.getByRole('article')
     await expect(cards.first()).toBeVisible()
 
@@ -40,7 +40,7 @@ test.describe('responsive layout and theme', () => {
   })
 
   test('primary nav sits at bottom on 390px and top on 1440px', async ({ page }, testInfo) => {
-    await page.goto('/')
+    await page.goto('./')
     const nav = page.getByRole('navigation', { name: 'Primary' })
     await expect(nav).toBeVisible()
 
@@ -63,7 +63,7 @@ test.describe('responsive layout and theme', () => {
     if (testInfo.project.name !== 'mobile-390') {
       return
     }
-    await page.goto('/')
+    await page.goto('./')
     const nav = page.getByRole('navigation', { name: 'Primary' })
     await expect(nav).toBeVisible()
     const favButtons = page.getByRole('button', { name: 'Favourite palette' })
@@ -95,14 +95,14 @@ test.describe('responsive layout and theme', () => {
     await page.addInitScript(() => {
       window.localStorage.setItem('colorhunt:theme', 'dark')
     })
-    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    await page.goto('./', { waitUntil: 'domcontentloaded' })
     const theme = await page.evaluate(() => document.documentElement.dataset.theme)
     expect(theme).toBe('dark')
   })
 
   test('reduced motion clamps swatch transition duration', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' })
-    await page.goto('/')
+    await page.goto('./')
     const firstSwatch = page.getByRole('article').first().locator('button').first()
     await expect(firstSwatch).toBeVisible()
 
@@ -117,7 +117,7 @@ test.describe('responsive layout and theme', () => {
   })
 
   test('keyboard focus on first swatch shows outline >= 2px', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('./')
     const firstSwatch = page.getByRole('article').first().locator('button').first()
     await expect(firstSwatch).toBeVisible()
 

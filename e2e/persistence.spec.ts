@@ -2,13 +2,13 @@ import { expect, test } from '@playwright/test'
 
 test.describe('persistence', () => {
   test('favourite and custom palette survive reload', async ({ page }) => {
-    await page.goto('/')
+    await page.goto('./')
     const firstFav = page.getByRole('button', { name: 'Favourite palette' }).first()
     await expect(firstFav).toHaveAttribute('aria-pressed', 'false')
     await firstFav.click()
     await expect(firstFav).toHaveAttribute('aria-pressed', 'true')
 
-    await page.goto('/palettes/new')
+    await page.goto('palettes/new')
     await page.getByLabel('Name').fill('Persist Me')
     await page.getByRole('button', { name: 'Save palette' }).click()
     await expect(page).toHaveURL(/\/library\?tab=mine$/)
@@ -36,11 +36,11 @@ test.describe('persistence', () => {
     try {
       const freshPage = await freshContext.newPage()
 
-      await freshPage.goto(`${baseURL}/library`)
+      await freshPage.goto(`${baseURL}library`)
       await expect(freshPage.getByRole('heading', { name: 'Library' })).toBeVisible()
       await expect(freshPage.getByRole('article')).toHaveCount(0)
 
-      await freshPage.goto(`${baseURL}/library?tab=mine`)
+      await freshPage.goto(`${baseURL}library?tab=mine`)
       await expect(freshPage.getByRole('heading', { name: 'Library' })).toBeVisible()
       await expect(freshPage.getByRole('article')).toHaveCount(0)
     } finally {

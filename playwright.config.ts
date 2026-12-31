@@ -3,7 +3,7 @@ import { defineConfig, devices } from '@playwright/test'
 const nodeProcess = (globalThis as { process?: { env?: Record<string, string | undefined> } })
   .process
 const isPreview = nodeProcess?.env?.E2E_TARGET === 'preview'
-const baseURL = isPreview ? 'http://localhost:4173' : 'http://localhost:5173'
+const baseURL = isPreview ? 'http://localhost:4173/colorhunt/' : 'http://localhost:5173/colorhunt/'
 
 export default defineConfig({
   testDir: 'e2e',
