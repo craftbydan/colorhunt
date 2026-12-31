@@ -33,11 +33,13 @@ describe('App navigation', () => {
     const nav = screen.getByRole('navigation', { name: 'Primary' })
 
     await user.click(nav.querySelector('a[href="/solo"]')!)
-    expect(await screen.findByRole('heading', { name: 'Solo' })).toBeInTheDocument()
+    expect(await screen.findByText('Solo target')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'New colour' })).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Solo' })).toHaveAttribute('aria-current', 'page')
 
     await user.click(nav.querySelector('a[href="/daily"]')!)
-    expect(await screen.findByRole('heading', { name: 'Daily colour' })).toBeInTheDocument()
+    expect(await screen.findByText(/Daily colour · \d{4}-\d{2}-\d{2} UTC/)).toBeInTheDocument()
+    expect(screen.getByText(/Next colour in \d{2}:\d{2}:\d{2}/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Daily' })).toHaveAttribute('aria-current', 'page')
 
     await user.click(nav.querySelector('a[href="/friends"]')!)
@@ -81,7 +83,7 @@ describe('App navigation', () => {
     })
     render(<RouterProvider router={router} />)
 
-    expect(await screen.findByRole('heading', { name: 'Daily colour' })).toBeInTheDocument()
+    expect(await screen.findByText(/Daily colour · \d{4}-\d{2}-\d{2} UTC/)).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/daily')
   })
 })

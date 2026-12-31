@@ -33,15 +33,15 @@ test.describe('local-only and offline behaviour', () => {
     await expect(dialog).toBeHidden()
     await expect(page.getByText('Playing as Local')).toBeVisible()
 
-    for (const [path, heading] of [
-      ['solo', 'Solo'],
-      ['daily', 'Daily colour'],
+    for (const [path, marker] of [
+      ['solo', 'Solo target'],
+      ['daily', /Daily colour · \d{4}-\d{2}-\d{2} UTC/],
       ['friends', 'Play with friends'],
       ['r/ABCDE', 'Room'],
       ['history', 'History'],
     ] as const) {
       await page.goto(path)
-      await expect(page.getByRole('heading', { name: heading })).toBeVisible()
+      await expect(page.getByText(marker).first()).toBeVisible()
     }
 
     const externalUrls = recordedUrls.filter((url) => !isAllowedUrl(url, baseOrigin))
@@ -57,7 +57,7 @@ test.describe('local-only and offline behaviour', () => {
       .getByRole('link', { name: 'Daily' })
       .click()
     await expect(page).toHaveURL(/\/daily$/)
-    await expect(page.getByRole('heading', { name: 'Daily colour' })).toBeVisible()
+    await expect(page.getByText(/Daily colour · \d{4}-\d{2}-\d{2} UTC/)).toBeVisible()
 
     await page
       .getByRole('navigation', { name: 'Primary' })

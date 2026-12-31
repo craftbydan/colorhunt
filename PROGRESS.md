@@ -12,8 +12,8 @@
 | 7 | Run locally | done | 8a25e0b | `.npmrc`, `start`, `e2e:preview`, localhost-only, `local-only.spec.ts`, `persistence.spec.ts`, `README.md`; 58/58 E2E pass on both dev & preview |
 | 8 | Deploy to GitHub Pages, MIT licence and game README | done | 383abe3 | `/colorhunt/` base, `404.html` fallback, MIT `LICENSE`, game `README.md`, placeholder `docs/screenshot.png` |
 | 9 | Pivot to the game shell, routes and nickname | done | — | Game shell routes, Dexie v2 `settings`, local nickname dialog, removed v1 palette-only files (listed below); 56/56 E2E pass |
-| 10 | Target colours, names, seeded randomness and the daily colour | in_progress | — | |
-| 11 | Camera capture, reticle sampling and fallbacks | pending | | |
+| 10 | Target colours, names, seeded randomness and the daily colour | done | — | `color-name-list@14.90.0`, 63 curated targets, seeded RNG, UTC daily target, Solo & Daily UI; 95.58% lines, 56/56 E2E |
+| 11 | Camera capture, reticle sampling and fallbacks | in_progress | — | |
 | 12 | Scoring, attempts and the results screen | pending | | |
 | 13 | Design refresh with curated libraries and motion | pending | | |
 | 14 | Friends rooms with Trystero | pending | | |

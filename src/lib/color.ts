@@ -1,15 +1,30 @@
 import { converter, differenceCiede2000, wcagContrast } from 'culori'
 import type { Hex } from './hex'
 
-const toOklch = converter('oklch')
+const convertToOklch = converter('oklch')
 const diffCiede2000 = differenceCiede2000()
+
+export interface OklchColor {
+  l: number
+  c: number
+  h: number
+}
+
+export function toOklch(hex: Hex): OklchColor {
+  const color = convertToOklch(hex)
+  return {
+    l: color?.l ?? 0,
+    c: color?.c ?? 0,
+    h: color?.h ?? 0,
+  }
+}
 
 export function deltaE2000(a: Hex, b: Hex): number {
   return diffCiede2000(a, b)
 }
 
 export function lightness(hex: Hex): number {
-  const color = toOklch(hex)
+  const color = convertToOklch(hex)
   return color?.l ?? 0
 }
 

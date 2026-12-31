@@ -34,14 +34,14 @@ test.describe('core game shell flows', () => {
     await expect(page.getByRole('dialog', { name: 'Pick a nickname' })).toBeHidden()
   })
 
-  test('placeholder routes and room code render their headings', async ({ page }) => {
+  test('game routes and room code render their content', async ({ page }) => {
     await page.goto('solo')
-    await expect(page.getByRole('heading', { name: 'Solo' })).toBeVisible()
-    await expect(page.getByText('Coming soon.')).toBeVisible()
+    await expect(page.getByText('Solo target')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'New colour' })).toBeVisible()
 
     await page.goto('daily')
-    await expect(page.getByRole('heading', { name: 'Daily colour' })).toBeVisible()
-    await expect(page.getByText('Coming soon.')).toBeVisible()
+    await expect(page.getByText(/Daily colour · \d{4}-\d{2}-\d{2} UTC/)).toBeVisible()
+    await expect(page.getByText(/Next colour in \d{2}:\d{2}:\d{2}/)).toBeVisible()
 
     await page.goto('friends')
     await expect(page.getByRole('heading', { name: 'Play with friends' })).toBeVisible()
