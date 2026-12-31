@@ -46,6 +46,10 @@ Open http://localhost:4173/colorhunt/.
 
 Camera access requires HTTPS or `localhost`.
 
+## Photos and privacy
+
+When you take or upload a photo, it is drawn onto an in-browser `<canvas>` (scaled so the longest side is at most 1600px) and sampled directly on your device using a 9×9 pixel average around the reticle. Photos are never uploaded anywhere and are not stored in `localStorage` or IndexedDB during capture. If your browser blocks camera access or does not support it, you can always use **Upload a photo** instead.
+
 ## Testing
 
 ```bash
