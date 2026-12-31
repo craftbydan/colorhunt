@@ -1460,3 +1460,70 @@ In a browser: play each mode on http://localhost:4173/colorhunt/ and on the live
 - Known limitations recorded in PROGRESS.md.
 
 ---
+
+## Prompt 19: Design pass 2 — colour-first poster, chips and camera layout
+
+### Context
+colorhunt is a real-world colour hunt game (target colour → find it nearby → photograph → closeness score). Prompt 13 installed the curated libraries (Base UI, React Aria, sonner, NumberFlow, motion, Phosphor, Bricolage Grotesque / Geist / Geist Mono), but the owner reviewed the live site and rejected the result as template slop. Specific failures seen in the live screenshot of `/solo` at 1440px:
+- The target colour is a rounded card with tiny centred white text ("SOLO TARGET", "Royal Blue", "#4169E1") — reads as a placeholder, not a game.
+- A teal brand accent (nav pill, theme pill, primary button, timer chip) fights every target colour.
+- Buttons and timer chips float in a sea of empty space under the card.
+- Home uses generic "icon in a teal square + title + subtitle" list cards.
+- A nickname dialog blocks the first visit before the player has seen the game.
+- A three-button System/Light/Dark segmented control clutters the header.
+
+The rule from the owner: do not invent a style. Borrow proven, human-made visual patterns and apply them exactly. This prompt names them.
+
+### Goal
+The target colour IS the screen. Three borrowed patterns:
+1. **Poster type** (Swiss/International typographic poster): the colour name set huge, left-aligned, bottom-left, tight tracking, with a small monospace label above it.
+2. **Pantone colour chip** (the printed swatch card: a solid colour block with a white label strip underneath carrying the name and code): used everywhere a colour is shown small — Home daily tile, results target vs found, history rows, share card.
+3. **Phone camera app layout** (iOS/Android camera): a bottom action bar with a large round shutter button in the centre, a secondary icon button on the left, a compact option control on the right.
+
+### Needs from you
+- Load `dandesign-core` and `dandesign-assets` if available; write the Direction block first, run the slop audit at the end. Where they conflict with this prompt, this prompt wins.
+- No new dependencies. Use only the libraries prompt 13 installed.
+
+### Build
+1. **Kill the teal accent.** Remove the teal brand accent token and every use of it. Chrome is neutral ink/paper (near-black and off-white, AA in both themes). On game screens the only colour is the target colour; foreground on it comes from `readableTextOn`. Primary buttons on neutral screens are solid ink (dark text-on-paper inverted), not a hue.
+2. **Solo and Daily target screens (`/solo`, `/daily`):**
+   - The whole viewport background (behind the header too) is the target colour, via a CSS variable `--target` set on the route root. Header becomes transparent and uses the readable foreground colour. No rounded card, no border, no inner box.
+   - Layout fills the viewport (`min-h-dvh`, flex column): header at top, poster type block anchored bottom-left above the action bar, action bar at the bottom respecting `env(safe-area-inset-bottom)`. No empty band below content.
+   - Poster block: label in Geist Mono 12px, uppercase, letter-spacing 0.14em ("SOLO" or "TODAY'S COLOUR · #12"); colour name in Bricolage Grotesque, weight 800, `font-size: clamp(56px, 15vw, 168px)`, line-height 0.9, letter-spacing −0.035em, wraps across lines naturally; hex below in Geist Mono 16px. One short instruction line in Geist 16px at 80% opacity.
+   - Action bar (camera pattern): centre a round shutter button 76px diameter (solid readable-foreground fill with a 4px ring offset in the same colour at 40% opacity, Phosphor `Camera` icon in the target colour), accessible name unchanged ("Find it and take a photo"). Left: 48px circular icon button "New colour" (Phosphor `ArrowsClockwise`). Right: timer as a compact Base UI toggle group (Off / 30s / 60s) in Geist Mono, styled in readable-foreground outlines, no hue.
+   - Daily shows the countdown to the next colour in Geist Mono with NumberFlow, top-right under the header.
+   - **1440px:** split layout — target colour fills the left ~62% full height with the poster block; right column on neutral paper holds instructions, timer and buttons (shutter still round and large). No centred narrow column with empty margins.
+3. **Pantone chip component** `src/components/ColourChip.tsx`: a block of the colour (aspect 1:1 by default, prop for size) above a white (light) / near-white (dark theme stays white — like real printed chips) label strip with the name in Geist 600 and the hex in Geist Mono, both in near-black. 2px radius at most — chips are paper, not app cards. Subtle 1px neutral outline so white/near-white colours stay visible. Use React Aria `ColorSwatch` for the block if it fits; otherwise a div with `role="img"` and an accessible label "<name>, <hex>".
+4. **Home (`/`):**
+   - Hero: today's daily colour as a large chip (full width at 390, ~520px at 1440) with the poster-style name on the colour block and countdown in mono; the whole chip links to `/daily`.
+   - Below: two large tiles side by side (stacked at 390): "Solo" showing a live random preview colour filling the tile with the word in poster type, and "Friends" showing four small chips fanned like a swatch book. No icon-in-square list cards anywhere.
+   - Wordmark: "colorhunt" in Bricolage 800 with a logo mark of four tiny chips in a row (not the current gradient square).
+5. **Results (`ResultsPanel`):** target and found shown as two chips side by side (labels "Target" / "You found"), score huge in Geist Mono with NumberFlow (clamp 64–120px), verdict word in Bricolage under it. Buttons in the camera-style bar.
+6. **Nickname:** do not open on first visit. Ask (Base UI Dialog) only when the player first joins a friends room or the global room. Home shows "Playing as <name> · change" small in the footer if set.
+7. **Theme control:** replace the three-button segmented control with a single icon button opening a Base UI Menu (System / Light / Dark). On target screens it uses the readable foreground colour.
+8. **Motion (replace prompt 13's target reveal):** when a new target appears, the new colour expands as a circular clip-path wipe from the button that triggered it (or from screen centre on first load), ≤ 400ms ease-out, then the poster name rises 12px into place ≤ 250ms. `useReducedMotion()` → instant swap. Nothing loops.
+9. **History rows and share card:** use `ColourChip` for each round's target and found.
+10. **Tests:** update component tests for any changed structure (accessible names stay the same). Add `e2e/design-v2.spec.ts` (both viewports):
+    - On `/solo`, `getComputedStyle(route root).backgroundColor` equals the target hex shown on screen, and the root covers the full viewport width and height.
+    - Target name computed `font-size` ≥ 56px at 390 and ≥ 120px at 1440; font family Bricolage Grotesque.
+    - The shutter button bounding box is ≥ 72×72 and is horizontally centred within 8px at 390.
+    - No element on `/`, `/solo`, `/daily` has a computed colour, background or border equal to the old teal accent value (record the old value from git history in the test).
+    - First visit to `/` with empty storage: no dialog is open.
+    - No horizontal overflow; axe zero violations in light and dark; reduced-motion makes the wipe instant.
+    - Save screenshots to `docs/design/v2/` (home, solo, daily, results at 390 and 1440, light and dark).
+11. **AGENTS.md:** replace the "Design direction" section with these three patterns, the no-teal rule and the measurable sizes above. **PROGRESS.md:** add a row for 19 and mark it done.
+
+### Do NOT
+- Do not keep any rounded card around the target colour on target screens.
+- Do not introduce any brand hue; the target colour is the only colour.
+- Do not add gradients, glass, glow, shadows larger than 1px outlines on chips, or emoji.
+- Do not change game logic, scoring, routes or storage.
+- Do not add dependencies.
+
+### Acceptance criteria
+- [ ] `docs/design/v2/` screenshots show the target colour filling the whole `/solo` and `/daily` screen with a huge bottom-left colour name and a round centred shutter button.
+- [ ] `e2e/design-v2.spec.ts` passes in both projects; temporarily restoring the rounded card makes the background/size checks fail; revert.
+- [ ] No teal anywhere (test passes); `grep -rni "teal" src` prints nothing.
+- [ ] First visit shows no nickname dialog.
+- [ ] `npm run check` and `npm run e2e` pass.
+- [ ] Committed as "prompt 19: design pass 2, colour-first poster, chips and camera layout".

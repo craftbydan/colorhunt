@@ -45,12 +45,11 @@ test.describe('core game shell flows', () => {
 
     await page.goto('friends')
     await expect(page.getByRole('heading', { name: 'Play with friends' })).toBeVisible()
-    await expect(page.getByText('Coming soon.')).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Create room' })).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Join' })).toBeVisible()
 
     await page.goto('r/ABCDE')
-    await expect(page.getByRole('heading', { name: 'Room' })).toBeVisible()
-    await expect(page.getByText('ABCDE')).toBeVisible()
-    await expect(page.getByText('Coming soon.')).toBeVisible()
+    await expect(page.getByRole('heading', { name: /ABCDE/ })).toBeVisible()
 
     await page.goto('history')
     await expect(page.getByRole('heading', { name: 'History' })).toBeVisible()

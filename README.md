@@ -19,10 +19,10 @@ Camera capture, scoring, rooms, and history are being added across the v2 prompt
 ## Routes
 
 - `/` — Home (mode picker and local nickname)
-- `/solo` — Solo mode (coming soon)
+- `/solo` — Solo mode
 - `/daily` — Daily colour (coming soon)
-- `/friends` — Play with friends (coming soon)
-- `/r/:code` — Room screen (coming soon)
+- `/friends` — Play with friends
+- `/r/:code` — Room screen
 - `/history` — History (coming soon)
 
 ## Run locally
@@ -69,6 +69,18 @@ Each solo round allows up to 3 attempts (with an optional 30 s or 60 s timer) an
 ## Photos and privacy
 
 When you take or upload a photo, it is drawn onto an in-browser `<canvas>` (scaled so the longest side is at most 1600px) and sampled directly on your device using a 9×9 pixel average around the reticle. Photos are never uploaded anywhere and are not stored in `localStorage` or IndexedDB during capture. If your browser blocks camera access or does not support it, you can always use **Upload a photo** instead.
+
+## Friends rooms
+
+Play together in real time with no backend or accounts:
+
+1. Open **Play with friends** and choose **Create room**.
+2. Share the 5-character room code, link, or QR code with friends.
+3. The host picks the number of rounds (1–10) and round timer (30, 60, or 90 seconds), then starts the game. Everyone hunts the same target colour from the host's seed.
+
+**Privacy:** By default, only your nickname, score, and the hex colour you picked are sent to other players. Photos stay on your device. An optional **Share a small photo thumbnail** switch is off by default; when turned on, only a small JPEG thumbnail (≤ 8 KB) of the sampled spot is shared.
+
+**Connection note:** Friends rooms connect directly between browsers over WebRTC (discovered via Trystero public Nostr relays). Some restrictive corporate, school, or mobile networks block peer-to-peer WebRTC connections. If players cannot connect, try switching networks (for example mobile data or another Wi-Fi network) and press **Retry**.
 
 ## Testing
 

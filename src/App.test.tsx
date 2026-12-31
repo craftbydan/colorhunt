@@ -52,11 +52,16 @@ describe('App navigation', () => {
   })
 
   it('renders RoomPage with the room code from params', async () => {
-    renderAt('/r/ABCDE')
+    window.localStorage.setItem('colorhunt:e2e-hub', 'app-test')
+    try {
+      renderAt('/r/ABCDE?host=1')
 
-    expect(await screen.findByRole('heading', { name: 'Room' })).toBeInTheDocument()
-    expect(screen.getByText('ABCDE')).toBeInTheDocument()
-    expect(screen.getByText('Coming soon.')).toBeInTheDocument()
+      expect(await screen.findByRole('heading', { name: 'Room ABCDE' })).toBeInTheDocument()
+      expect(screen.getByTestId('room-code')).toHaveTextContent('ABCDE')
+      expect(screen.getByRole('button', { name: 'Start game' })).toBeInTheDocument()
+    } finally {
+      window.localStorage.removeItem('colorhunt:e2e-hub')
+    }
   })
 
   it('renders NotFoundPage for removed palette URLs and unknown paths', async () => {
