@@ -1,5 +1,13 @@
 import NumberFlow from '@number-flow/react'
-import { ArrowsClockwise, Camera, Clock, Flame, Users, WarningCircle } from '@phosphor-icons/react'
+import {
+  ArrowsClockwise,
+  Camera,
+  Clock,
+  Flame,
+  Users,
+  WarningCircle,
+  WifiSlash,
+} from '@phosphor-icons/react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { motion, useReducedMotion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
@@ -20,6 +28,7 @@ import {
   getSwatchSlideTransition,
   getTargetRevealTransition,
 } from '../lib/motion'
+import { useOnlineStatus } from '../lib/online'
 import { bestAttempt, MAX_ATTEMPTS, scoreAttempt, type Verdict } from '../lib/scoring'
 import { computeStreak } from '../lib/streaks'
 import { dailyTarget, msUntilNextUtcDay, utcDateKey } from '../lib/targets'
@@ -87,6 +96,7 @@ function createFailingTransport(): RoomTransport {
 
 export function DailyPage() {
   const prefersReducedMotion = useReducedMotion() ?? false
+  const isOnline = useOnlineStatus()
   const [now, setNow] = useState<Date>(() => new Date())
   const [step, setStep] = useState<DailyStep>('idle')
   const [photo, setPhoto] = useState<CapturedPhoto | null>(null)
@@ -161,6 +171,10 @@ export function DailyPage() {
 
   // Connect to today's live global room (never blocks daily play).
   useEffect(() => {
+    if (!isOnline) {
+      return undefined
+    }
+
     const roomId = dailyRoomId(dateKey)
     let transport: RoomTransport
     try {
@@ -198,9 +212,9 @@ export function DailyPage() {
         sessionRef.current = null
       }
     }
-    // Reconnect only when UTC day or explicit Retry changes.
+    // Reconnect only when UTC day, online state, or explicit Retry changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dateKey, connectionAttempt])
+  }, [dateKey, isOnline, connectionAttempt])
 
   // Sync nickname updates to active live session.
   useEffect(() => {
@@ -528,7 +542,7 @@ export function DailyPage() {
           <h2 className="font-display text-lg font-bold text-text">Live board</h2>
           <span className="inline-flex items-center gap-1.5 font-mono text-xs font-medium text-text-muted tabular-nums">
             <Users className="h-3.5 w-3.5" weight="bold" aria-hidden="true" />
-            {connectionStatus === 'failed'
+            {!isOnline || connectionStatus === 'failed'
               ? 'Offline'
               : `${players.length} ${players.length === 1 ? 'player' : 'players'} online`}
           </span>
@@ -539,7 +553,16 @@ export function DailyPage() {
           leave. There is no permanent global leaderboard.
         </p>
 
-        {connectionStatus === 'failed' ? (
+        {!isOnline ? (
+          <div
+            role="status"
+            data-testid="daily-offline-message"
+            className="flex items-start gap-2 rounded-xl border border-border bg-surface p-4 text-sm text-text"
+          >
+            <WifiSlash className="mt-0.5 h-4 w-4 shrink-0 text-text-muted" weight="bold" />
+            <p>You&apos;re offline. Multiplayer needs a connection.</p>
+          </div>
+        ) : connectionStatus === 'failed' ? (
           <div
             role="alert"
             className="flex flex-col items-start justify-between gap-3 rounded-xl border border-border bg-surface p-4 sm:flex-row sm:items-center"

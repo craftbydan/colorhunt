@@ -100,6 +100,15 @@ Every finished Solo, Daily colour, and Friends round is stored locally in Indexe
 - Select **Share** on any round (or **Share result** after finishing a round) to generate a `1080×1350` PNG result card on a local `<canvas>`. On browsers that support the Web Share API with files (such as iOS Safari), the share sheet opens; otherwise the PNG downloads straight to your device. Nothing is uploaded anywhere.
 - Use **Delete history** to clear all saved rounds after confirmation.
 
+## Install and offline play
+
+colorhunt is an installable Progressive Web App (PWA):
+
+- **iPhone / iPad (Safari):** Open https://craftbydan.github.io/colorhunt/, tap **Share**, then **Add to Home Screen**.
+- **Desktop / Android (Chrome, Edge):** Use the browser's **Install** icon in the address bar or menu.
+- **Offline support:** After one online visit, **Solo**, **Daily colour** (local play), and **History** work offline, including reloads and deep links. **Friends rooms** and the **Daily live board** require an internet connection and show a clear offline message when disconnected.
+- **Updates:** When a new version is deployed, an **Update available** toast appears with a **Reload** button so the app never reloads unexpectedly mid-round.
+
 ## Testing
 
 ```bash

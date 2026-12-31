@@ -13,6 +13,7 @@ import {
   SkipForward,
   Trophy,
   WarningCircle,
+  WifiSlash,
 } from '@phosphor-icons/react'
 import { useLiveQuery } from 'dexie-react-hooks'
 import { motion, useReducedMotion } from 'motion/react'
@@ -30,6 +31,7 @@ import { getNickname } from '../db/settings-repo'
 import { readableTextOn } from '../lib/color'
 import type { Hex } from '../lib/hex'
 import { getTargetRevealTransition } from '../lib/motion'
+import { useOnlineStatus } from '../lib/online'
 import { bestAttempt, MAX_ATTEMPTS, scoreAttempt, type Verdict } from '../lib/scoring'
 import { targetForSeed } from '../lib/targets'
 import { createBroadcastTransport, shouldUseBroadcastTestTransport } from '../net/memory-transport'
@@ -96,6 +98,7 @@ async function toSmallJpegThumbnail(dataUrl: string): Promise<string | undefined
 
 export function RoomPage() {
   const prefersReducedMotion = useReducedMotion() ?? false
+  const isOnline = useOnlineStatus()
   const navigate = useNavigate()
   const { code: rawCode } = useParams()
   const [searchParams] = useSearchParams()
@@ -128,7 +131,7 @@ export function RoomPage() {
   }, [attempts])
 
   useEffect(() => {
-    if (!validCode || !nicknameLoaded) {
+    if (!validCode || !nicknameLoaded || !isOnline) {
       return undefined
     }
 
@@ -155,8 +158,16 @@ export function RoomPage() {
         sessionRef.current = null
       }
     }
-    // Reconnect only when room identity, role, nickname load, or explicit retry changes.
-  }, [validCode, normalizedCode, isHost, nicknameLoaded, resolvedNickname, connectionAttempt])
+    // Reconnect only when room identity, role, nickname load, online state, or explicit retry changes.
+  }, [
+    validCode,
+    normalizedCode,
+    isHost,
+    nicknameLoaded,
+    resolvedNickname,
+    isOnline,
+    connectionAttempt,
+  ])
 
   // Reset per-round local state whenever a new round starts.
   useEffect(() => {
@@ -335,6 +346,35 @@ export function RoomPage() {
           <ArrowLeft className="h-4 w-4" weight="bold" aria-hidden="true" />
           Back to friends
         </Link>
+      </section>
+    )
+  }
+
+  if (!isOnline) {
+    return (
+      <section className="mx-auto flex max-w-xl flex-col items-start gap-4 py-10">
+        <div className="flex items-center gap-2 text-text-muted">
+          <WifiSlash className="h-6 w-6" weight="bold" aria-hidden="true" />
+          <h1 className="font-display text-2xl font-bold text-text">Room {normalizedCode}</h1>
+        </div>
+        <p role="alert" className="text-text-muted">
+          You&apos;re offline. Multiplayer needs a connection.
+        </p>
+        <div className="flex flex-wrap gap-3">
+          <Link
+            to="/solo"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-accent px-5 py-2.5 text-sm font-semibold text-accent-text"
+          >
+            Play solo
+          </Link>
+          <Link
+            to="/friends"
+            className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border-strong px-5 py-2.5 text-sm font-semibold text-text hover:bg-surface-raised"
+          >
+            <ArrowLeft className="h-4 w-4" weight="bold" aria-hidden="true" />
+            Back to friends
+          </Link>
+        </div>
       </section>
     )
   }

@@ -2,6 +2,7 @@ import { Tooltip } from '@base-ui/react/tooltip'
 import { CalendarDots, ClockCounterClockwise, House, Palette, Users } from '@phosphor-icons/react'
 import { Link, NavLink, Outlet } from 'react-router'
 import { Toaster } from 'sonner'
+import { PwaPrompts } from './PwaPrompts'
 import { ThemeToggle } from './ThemeToggle'
 
 function navLinkClassName({ isActive }: { isActive: boolean }): string {
@@ -68,6 +69,7 @@ export function AppShell() {
             <ThemeToggle />
           </div>
         </header>
+        <PwaPrompts />
         <main className="mx-auto max-w-screen-xl px-4 py-6 pb-24 md:px-6 md:pb-10 lg:px-8">
           <Outlet />
         </main>

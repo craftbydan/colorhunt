@@ -1,11 +1,14 @@
-import { ArrowRight, Plus } from '@phosphor-icons/react'
+import { ArrowRight, Plus, WifiSlash } from '@phosphor-icons/react'
 import { useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
+import { useOnlineStatus } from '../lib/online'
 import { createRoomCode, isRoomCode, normalizeRoomCode, ROOM_CODE_LENGTH } from '../net/room-codes'
 
 const INVALID_CODE_MESSAGE = 'Enter a 5-character room code.'
+const OFFLINE_MESSAGE = "You're offline. Multiplayer needs a connection."
 
 export function FriendsPage() {
+  const isOnline = useOnlineStatus()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const [codeInput, setCodeInput] = useState('')
@@ -53,6 +56,17 @@ export function FriendsPage() {
         </p>
       </div>
 
+      {!isOnline ? (
+        <div
+          role="alert"
+          data-testid="friends-offline-message"
+          className="flex items-start gap-3 rounded-2xl border border-border-strong bg-surface-raised p-5 text-sm font-medium text-text"
+        >
+          <WifiSlash className="mt-0.5 h-5 w-5 shrink-0 text-text-muted" weight="bold" />
+          <p>{OFFLINE_MESSAGE}</p>
+        </div>
+      ) : null}
+
       <div className="flex flex-col gap-3 rounded-2xl border border-border bg-surface-raised p-5 sm:p-6">
         <h2 className="font-display text-xl font-bold text-text">Start a new room</h2>
         <p className="text-sm text-text-muted">
@@ -62,7 +76,8 @@ export function FriendsPage() {
           <button
             type="button"
             onClick={handleCreateRoom}
-            className="inline-flex min-h-12 min-w-11 items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-base font-semibold text-accent-text transition-opacity duration-150 hover:opacity-90"
+            disabled={!isOnline}
+            className="inline-flex min-h-12 min-w-11 items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-base font-semibold text-accent-text transition-opacity duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
             <Plus className="h-5 w-5" weight="bold" aria-hidden="true" />
             Create room
@@ -115,7 +130,8 @@ export function FriendsPage() {
 
           <button
             type="submit"
-            className="inline-flex min-h-12 min-w-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-border-strong bg-surface px-6 py-3 text-base font-semibold text-text transition-colors duration-150 hover:bg-surface-sunken sm:mt-[1.85rem]"
+            disabled={!isOnline}
+            className="inline-flex min-h-12 min-w-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-border-strong bg-surface px-6 py-3 text-base font-semibold text-text transition-colors duration-150 hover:bg-surface-sunken disabled:cursor-not-allowed disabled:opacity-50 sm:mt-[1.85rem]"
           >
             Join
             <ArrowRight className="h-5 w-5" weight="bold" aria-hidden="true" />

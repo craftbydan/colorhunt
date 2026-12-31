@@ -19,8 +19,8 @@
 | 14 | Friends rooms with Trystero | done | — | `trystero@0.27.1`, `qrcode.react@4.2.0`, transport abstraction, host-authoritative session, live scoreboard, 30 unit files / 158 tests, 82/82 E2E |
 | 15 | Global daily room and streaks | done | — | Daily once-per-UTC-day play, streaks, honest live-only board, 32 unit files / 175 tests, 88/88 E2E |
 | 16 | History, personal bests and shareable result card | done | — | History with Base UI Tabs/AlertDialog, React Aria ColorSwatch, 1080×1350 canvas result card, Web Share/download, 36 unit files / 190 tests, 90/90 E2E |
-| 17 | Installable PWA and offline play for solo and daily | in_progress | — | |
-| 18 | Final testing, hardening, screenshot and README | pending | | |
+| 17 | Installable PWA and offline play for solo and daily | done | — | `vite-plugin-pwa@2.0.0`, flat icons, `PwaPrompts`, offline multiplayer messages, 37 unit files / 193 tests, 94/94 E2E (dev & preview) |
+| 18 | Final testing, hardening, screenshot and README | in_progress | — | |
 
 ## What exists now
 - Game shell for `colorhunt` with routes `/` (Home), `/solo`, `/daily`, `/friends`, `/r/:code`, `/history`, and `*` (`NotFoundPage`).
