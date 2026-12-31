@@ -1,14 +1,19 @@
 import { defineConfig, devices } from '@playwright/test'
 
+const nodeProcess = (globalThis as { process?: { env?: Record<string, string | undefined> } })
+  .process
+const isPreview = nodeProcess?.env?.E2E_TARGET === 'preview'
+const baseURL = isPreview ? 'http://localhost:4173' : 'http://localhost:5173'
+
 export default defineConfig({
   testDir: 'e2e',
   reporter: 'list',
   use: {
-    baseURL: 'http://localhost:5173',
+    baseURL,
   },
   webServer: {
-    command: 'npm run dev',
-    url: 'http://localhost:5173',
+    command: isPreview ? 'npm run build && vite preview' : 'npm run dev',
+    url: baseURL,
     reuseExistingServer: true,
   },
   projects: [
