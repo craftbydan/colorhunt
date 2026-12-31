@@ -50,15 +50,17 @@ colorhunt/
 ├─ playwright.config.ts
 ├─ eslint.config.js
 ├─ tsconfig.json  tsconfig.app.json  tsconfig.node.json
-├─ e2e/                       (Playwright specs: flows, persistence, responsive, a11y, local-only)
+├─ e2e/                       (Playwright specs: a11y, capture, daily, design, flows, friends, game-flows, history, local-only, persistence, pwa, responsive, solo)
 └─ src/
    ├─ main.tsx
    ├─ App.tsx                 (exports `routes` + `App`, basename: import.meta.env.BASE_URL)
    ├─ index.css               (Tailwind import + design tokens)
-   ├─ components/             (AppShell, NicknameDialog, ThemeToggle, Guards)
+   ├─ data/                   (target-colors)
+   ├─ components/             (AppShell, Guards, NicknameDialog, PhotoCapture, PwaPrompts, ResultsPanel, ReticlePicker, RoomShare, Scoreboard, ShareResultButton, ThemeToggle)
    ├─ routes/                 (HomePage, SoloPage, DailyPage, FriendsPage, RoomPage, HistoryPage, NotFoundPage)
-   ├─ lib/                    (hex, color, clipboard, theme)
-   ├─ db/                     (schema, db, settings-repo)
+   ├─ lib/                    (camera, clipboard, color, hex, motion, online, result-card, rng, sampling, scoring, share-result, streaks, targets, theme)
+   ├─ net/                    (daily-session, memory-transport, protocol, room-codes, room-session, transport, trystero-transport)
+   ├─ db/                     (db, rounds-repo, schema, settings-repo)
    └─ test/                   (setup.ts, harness.test.ts)
 ```
 Tests sit next to the file they test (`hex.ts` → `hex.test.ts`).
@@ -88,12 +90,21 @@ Tests sit next to the file they test (`hex.ts` → `hex.test.ts`).
 | Entity | Where | Fields |
 |---|---|---|
 | `Setting` | Dexie table `settings` (v2) | `key` (primary key), `value` (string). `key: 'nickname'` holds the trimmed 1–20 char player nickname. |
-| `CustomPalette` (legacy v1) | Dexie table `customPalettes` (kept untouched for v1→v2 migration) | `id`, `name`, `colors`, `tags`, `createdAt`, `updatedAt` |
-| `Favorite` (legacy v1) | Dexie table `favorites` (kept untouched for v1→v2 migration) | `paletteId`, `savedAt` |
+| `RoundRecord` | Dexie table `rounds` (v3) | `id` (`r-...`), `mode` (`'solo' | 'daily' | 'friends'`), `targetHex`, `targetName`, `foundHex`, `foundName`, `deltaE`, `score`, `verdict`, `attempts`, `playedAt`, `dailyKey?`, `thumbnail?` |
+| `CustomPalette` (legacy v1) | Dexie table `customPalettes` (kept untouched for v1→v2→v3 migration) | `id`, `name`, `colors`, `tags`, `createdAt`, `updatedAt` |
+| `Favorite` (legacy v1) | Dexie table `favorites` (kept untouched for v1→v2→v3 migration) | `paletteId`, `savedAt` |
 
 **Dexie schema:**
 - **version 1** (never edit in place): `customPalettes: 'id, createdAt'`, `favorites: 'paletteId, savedAt'`
 - **version 2**: `customPalettes: 'id, createdAt'`, `favorites: 'paletteId, savedAt'`, `settings: 'key'` (upgrade preserves all v1 rows)
+- **version 3**: `customPalettes: 'id, createdAt'`, `favorites: 'paletteId, savedAt'`, `settings: 'key'`, `rounds: 'id, playedAt, mode, [mode+targetHex]'` (upgrade preserves all v1/v2 rows)
+
+**Transport abstraction (`src/net/`):**
+- `transport.ts` defines the `RoomTransport` interface and envelope parser (`parseEnvelope`).
+- `protocol.ts` defines versioned zod schemas for `hello`, `start`, `submit`, `end`, `state`, `daily-score`, and optional ≤ 8 KB JPEG thumbnails.
+- `trystero-transport.ts` is the production WebRTC transport over Trystero public Nostr relays.
+- `memory-transport.ts` provides `MemoryHub` (unit tests) and a test-only `BroadcastChannel` transport (Playwright E2E, enabled only when `localStorage['colorhunt:e2e-hub']` is set and `?transport=memory` is present).
+- `room-session.ts` and `daily-session.ts` wrap any `RoomTransport` with deterministic host/peer state and live scoreboard sync.
 
 **Other persistence:** `localStorage['colorhunt:theme']` holds `'system' | 'light' | 'dark'`. This is the only localStorage use.
 
@@ -141,7 +152,8 @@ Tests sit next to the file they test (`hex.ts` → `hex.test.ts`).
 | Watch tests | `npm run test:watch` | `vitest` |
 | Coverage | `npm run test:coverage` | `vitest run --coverage` |
 | E2E (once) | `npx playwright install chromium` | downloads browser |
-| E2E | `npm run e2e` | `playwright test` |
+| E2E | `npm run e2e` | `playwright test` (dev server) |
+| E2E (preview) | `npm run e2e:preview` | `E2E_TARGET=preview playwright test` (production build) |
 | Everything | `npm run check` | typecheck → lint → format:check → test → build |
 
 ## Use / Avoid libraries

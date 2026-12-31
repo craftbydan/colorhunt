@@ -19,6 +19,12 @@ describe('targetForSeed', () => {
     const target = targetForSeed('room-42')
     expect(TARGET_COLORS).toContainEqual(target)
   })
+
+  it('handles an empty seed string deterministically', () => {
+    const first = targetForSeed('')
+    expect(first).toEqual(targetForSeed(''))
+    expect(TARGET_COLORS).toContainEqual(first)
+  })
 })
 
 describe('randomSeed', () => {
@@ -33,6 +39,10 @@ describe('utcDateKey', () => {
     expect(utcDateKey(new Date('2026-12-31T23:30:00-05:00'))).toBe('2027-01-01')
   })
 
+  it('preserves leap day UTC date', () => {
+    expect(utcDateKey(new Date('2024-02-29T12:00:00Z'))).toBe('2024-02-29')
+  })
+
   it('throws on an invalid date', () => {
     expect(() => utcDateKey(new Date('not-a-date'))).toThrow(RangeError)
   })
@@ -43,6 +53,17 @@ describe('dailyTarget', () => {
     const morning = new Date('2026-12-31T01:00:00Z')
     const night = new Date('2026-12-31T23:59:59Z')
     expect(dailyTarget(morning)).toEqual(dailyTarget(night))
+  })
+
+  it('is deterministic across repeated calls for multiple dates', () => {
+    const dates = [
+      new Date('2024-02-29T00:00:00Z'),
+      new Date('2026-06-15T12:30:00Z'),
+      new Date('2027-01-01T23:59:59Z'),
+    ]
+    for (const date of dates) {
+      expect(dailyTarget(date)).toEqual(dailyTarget(new Date(date.getTime())))
+    }
   })
 
   it('can differ across different UTC days', () => {

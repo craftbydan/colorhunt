@@ -57,6 +57,30 @@ describe('protocol and envelope validation', () => {
   it('rejects malformed envelopes and invalid payloads', () => {
     expect(parseEnvelope(null)).toBeNull()
     expect(parseEnvelope('not-an-object')).toBeNull()
+    expect(parseEnvelope({ v: PROTOCOL_VERSION, type: 'hello', payload: {} })).toBeNull()
+    expect(parseEnvelope({ v: PROTOCOL_VERSION, type: 123, from: 'p', payload: {} })).toBeNull()
+    expect(
+      parseMessagePayload('hello', {
+        nickname: '',
+        protocolVersion: PROTOCOL_VERSION,
+      }),
+    ).toBeNull()
+    expect(
+      parseMessagePayload('daily-score', {
+        dailyKey: '2026-12-31',
+        nickname: 'Alice',
+        score: 80,
+        foundHex: 'not-hex',
+      }),
+    ).toBeNull()
+    expect(
+      parseMessagePayload('daily-score', {
+        dailyKey: '2026/12/31',
+        nickname: 'Alice',
+        score: 80,
+        foundHex: '#112233',
+      }),
+    ).toBeNull()
     expect(
       parseMessagePayload('submit', {
         roundNumber: 1,

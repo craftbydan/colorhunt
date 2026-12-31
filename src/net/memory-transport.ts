@@ -282,13 +282,38 @@ export function createBroadcastTransport(code: string): RoomTransport {
   }
 
   const channelName = `colorhunt-e2e-${hubName}-room-${normalizedCode}`
-  const channel = new BroadcastChannel(channelName)
-
   const messageHandlers = new Set<MessageHandler>()
   const joinHandlers = new Set<PeerHandler>()
   const leaveHandlers = new Set<PeerHandler>()
   const statusHandlers = new Set<StatusHandler>()
   const knownPeers = new Set<string>()
+  let channel: BroadcastChannel
+  try {
+    channel = new BroadcastChannel(channelName)
+  } catch {
+    return {
+      selfId,
+      send() {
+        // Connection failed; ignore outgoing messages.
+      },
+      onMessage() {
+        return () => {}
+      },
+      onPeerJoin() {
+        return () => {}
+      },
+      onPeerLeave() {
+        return () => {}
+      },
+      onStatus(handler: StatusHandler): Unsubscribe {
+        handler('failed')
+        return () => {}
+      },
+      leave() {
+        // Already failed.
+      },
+    }
+  }
   let status: TransportStatus = 'connected'
   let closed = false
 

@@ -167,4 +167,34 @@ describe('DailySession', () => {
     alice.dispose()
     aliceTransport.leave()
   })
+
+  it('ignores malformed daily-score envelopes and keeps state intact', () => {
+    const hub = new MemoryHub()
+    const roomId = dailyRoomId(TODAY)
+    const aliceTransport = hub.createTransport(roomId, 'alice')
+    const alice = new DailySession({
+      transport: aliceTransport,
+      dailyKey: TODAY,
+      nickname: 'Alice',
+    })
+
+    hub.deliver('broken', `room-${roomId.toUpperCase()}`, 'not-an-envelope' as never)
+    hub.deliver('broken', `room-${roomId.toUpperCase()}`, {
+      v: PROTOCOL_VERSION,
+      type: 'daily-score',
+      from: 'broken',
+      payload: {
+        dailyKey: TODAY,
+        nickname: '',
+        score: 'high',
+        foundHex: '#ZZZZZZ',
+      },
+    } as never)
+
+    expect(alice.getSnapshot().players).toHaveLength(1)
+    expect(alice.getSnapshot().players[0]?.id).toBe('alice')
+
+    alice.dispose()
+    aliceTransport.leave()
+  })
 })

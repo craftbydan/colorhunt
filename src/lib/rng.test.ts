@@ -14,6 +14,12 @@ describe('hashSeed', () => {
   it('produces different hashes for different inputs', () => {
     expect(hashSeed('alpha')).not.toBe(hashSeed('beta'))
   })
+
+  it('handles empty and unicode strings deterministically', () => {
+    expect(hashSeed('')).toBe(hashSeed(''))
+    expect(hashSeed('')).toBeGreaterThanOrEqual(0)
+    expect(hashSeed('colour-🎨-2026')).toBe(hashSeed('colour-🎨-2026'))
+  })
 })
 
 describe('mulberry32', () => {

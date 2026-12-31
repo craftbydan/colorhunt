@@ -49,6 +49,19 @@ describe('computeStreak', () => {
 
     const yearBoundary = computeStreak(['2026-12-30', '2026-12-31', '2027-01-01'], '2027-01-01')
     expect(yearBoundary).toEqual({ current: 3, longest: 3 })
+
+    const leapBoundary = computeStreak(['2024-02-28', '2024-02-29', '2024-03-01'], '2024-03-01')
+    expect(leapBoundary).toEqual({ current: 3, longest: 3 })
+  })
+
+  it('preserves longest streak when current streak drops to zero', () => {
+    const result = computeStreak(['2026-05-01', '2026-05-02', '2026-05-03'], '2026-05-10')
+    expect(result).toEqual({ current: 0, longest: 3 })
+  })
+
+  it('handles unsorted input keys', () => {
+    const result = computeStreak(['2026-05-03', '2026-05-01', '2026-05-02'], '2026-05-03')
+    expect(result).toEqual({ current: 3, longest: 3 })
   })
 
   it('ignores malformed keys without crashing', () => {

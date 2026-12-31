@@ -238,4 +238,40 @@ describe('RoomSession', () => {
     host.dispose()
     guest.dispose()
   })
+
+  it('ignores malformed incoming messages without crashing and prevents guests from starting rounds', () => {
+    const hub = new MemoryHub()
+    const code = 'MNPQR'
+
+    const host = new RoomSession({
+      transport: hub.createTransport(code, 'host'),
+      isHost: true,
+      nickname: 'Host',
+    })
+    const guest = new RoomSession({
+      transport: hub.createTransport(code, 'guest'),
+      isHost: false,
+      nickname: 'Guest',
+    })
+
+    // Non-host cannot start a round
+    guest.startRound('unauthorized-seed')
+    expect(host.getSnapshot().phase).toBe('lobby')
+    expect(host.getSnapshot().seed).toBeNull()
+
+    // Malformed envelope delivered directly is ignored
+    hub.deliver('rogue', `room-${code}`, { garbage: true } as never)
+    hub.deliver('rogue', `room-${code}`, {
+      v: 1,
+      type: 'submit',
+      from: 'rogue',
+      payload: { score: 999 },
+    } as never)
+
+    expect(host.getSnapshot().phase).toBe('lobby')
+    expect(host.getSnapshot().players).toHaveLength(2)
+
+    host.dispose()
+    guest.dispose()
+  })
 })

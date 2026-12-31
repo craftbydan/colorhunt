@@ -59,7 +59,20 @@ describe('sampleRegion', () => {
   it('clamps sampling at image edges without reading out of bounds', () => {
     const image = makeSolidImage(10, 10, [10, 20, 30, 255])
     expect(sampleRegion(image, 0, 0, 9)).toBe('#0A141E')
+    expect(sampleRegion(image, 9, 0, 9)).toBe('#0A141E')
+    expect(sampleRegion(image, 0, 9, 9)).toBe('#0A141E')
     expect(sampleRegion(image, 9, 9, 9)).toBe('#0A141E')
+  })
+
+  it('samples a 1x1 image accurately', () => {
+    const image = makeSolidImage(1, 1, [255, 128, 0, 255])
+    expect(sampleRegion(image, 0, 0, 9)).toBe('#FF8000')
+  })
+
+  it('throws on negative sample size or negative out-of-bounds coordinates', () => {
+    const image = makeSolidImage(5, 5, [10, 20, 30, 255])
+    expect(() => sampleRegion(image, 2, 2, -3)).toThrow(/positive/i)
+    expect(() => sampleRegion(image, -20, -20, 3)).toThrow(/outside/i)
   })
 
   it('skips fully transparent pixels when averaging', () => {

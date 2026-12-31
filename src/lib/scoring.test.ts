@@ -56,6 +56,11 @@ describe('scoreAttempt', () => {
     expect(result.score).toBeLessThan(40)
     expect(result.verdict).toBe('Way off')
   })
+
+  it('throws on invalid hex input', () => {
+    expect(() => scoreAttempt('not-a-hex' as '#000000', '#FFFFFF')).toThrow()
+    expect(() => scoreAttempt('#000000', '#gggggg' as '#FFFFFF')).toThrow()
+  })
 })
 
 describe('bestAttempt', () => {
@@ -65,6 +70,11 @@ describe('bestAttempt', () => {
 
   it('returns undefined when there are no attempts', () => {
     expect(bestAttempt([])).toBeUndefined()
+  })
+
+  it('handles a single zero-score attempt', () => {
+    const only = { id: 'only', score: 0 }
+    expect(bestAttempt([only])).toBe(only)
   })
 
   it('returns the highest score and keeps the earlier attempt on ties', () => {
