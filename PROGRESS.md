@@ -9,13 +9,11 @@
 | 4 | Extra features (colour search, export formats, backup, harmony) | done | a31247e | 11/11 acceptance criteria pass; 17 test files / 116 tests |
 | 5 | Design pass (responsive at 390px and 1440px, light and dark) | done | d3bf2c6 | `@fontsource-variable/inter@6.0.2`, `@playwright/test@1.66.1`; both design skills loaded |
 | 6 | Testing and hardening | done | 0c0cbf7 | `@axe-core/playwright@4.14.1`; 96.07% line coverage; 52/52 E2E + axe pass, 0 skipped |
-| 7 | Run locally | in_progress | — | |
+| 7 | Run locally | done | 8a25e0b | `.npmrc`, `start`, `e2e:preview`, localhost-only, `local-only.spec.ts`, `persistence.spec.ts`, `README.md`; 58/58 E2E pass on both dev & preview |
 
 ## What exists now
-- Hardened app with `ErrorBoundary`, `StorageGate`, `checkStorage`, `NotFoundPage`, corrupt-row skipping (id-only warning), and editor save-error UI.
-- Coverage enforced (v8): Statements 95.97%, Branches 89.47%, Functions 95.56%, Lines 96.07%.
-- Playwright E2E: `responsive.spec.ts`, `flows.spec.ts`, `a11y.spec.ts` — 52/52 passed, 0 skipped, 0 axe violations.
-- `npm run check`, `npm run test:coverage`, and `npm run e2e` all pass.
+- Complete local-only `colorhunt` web app: 96 original 4-colour palettes, tag filter, lightness sort, ΔE2000 colour search, one-click hex & CSS/JSON/Tailwind/text export, favourites, custom palette CRUD with OKLCH harmony generator, JSON backup export/import, light/dark/system theme with self-hosted Inter font, responsive 390px & 1440px layouts, error boundary, storage gate, corrupt-row skipping, and `README.md`.
+- Verification: `npm run check` passes (20 unit test files, 132 tests, build clean), `npm run test:coverage` passes (95.97% stmts / 89.47% branches / 95.56% funcs / 96.07% lines), `npm run e2e` passes (58/58), `E2E_TARGET=preview npm run e2e` passes (58/58), zero axe violations, zero external requests.
 
 ## Waiting on you
 None — 100% local-only app with no API keys, accounts, or external services required.
