@@ -20,7 +20,7 @@ Camera capture, scoring, rooms, and history are being added across the v2 prompt
 
 - `/` — Home (mode picker and local nickname)
 - `/solo` — Solo mode
-- `/daily` — Daily colour (coming soon)
+- `/daily` — Daily colour and live-only board
 - `/friends` — Play with friends
 - `/r/:code` — Room screen
 - `/history` — History (coming soon)
@@ -69,6 +69,15 @@ Each solo round allows up to 3 attempts (with an optional 30 s or 60 s timer) an
 ## Photos and privacy
 
 When you take or upload a photo, it is drawn onto an in-browser `<canvas>` (scaled so the longest side is at most 1600px) and sampled directly on your device using a 9×9 pixel average around the reticle. Photos are never uploaded anywhere and are not stored in `localStorage` or IndexedDB during capture. If your browser blocks camera access or does not support it, you can always use **Upload a photo** instead.
+
+## Daily colour and streaks
+
+Every player worldwide gets the same target colour each UTC day, derived deterministically from the UTC date (`YYYY-MM-DD`).
+
+- Play once per UTC day with up to 3 attempts; your best attempt is saved locally in IndexedDB.
+- After finishing, today's result stays on screen with **Come back tomorrow** until the next UTC day begins.
+- **Streaks** count consecutive UTC days with a completed daily round (playing yesterday keeps your streak alive until you play today). Your current and longest streaks are stored locally on your device.
+- **Live board:** Online players in today's room share only their nickname, best score, and found hex colour (no photos or thumbnails). The board shows **live players only** who are online right now and resets when they leave—there is no permanent global leaderboard. If the live board cannot connect, daily play still works normally.
 
 ## Friends rooms
 

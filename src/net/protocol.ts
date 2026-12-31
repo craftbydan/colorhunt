@@ -106,6 +106,35 @@ export const HostLeftPayloadSchema = z.object({
 })
 export type HostLeftPayload = z.output<typeof HostLeftPayloadSchema>
 
+export const DailyKeySchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/)
+
+export const DailyScorePayloadSchema = z.object({
+  dailyKey: DailyKeySchema,
+  nickname: z.string().trim().min(1).max(20),
+  score: z.number().int().min(0).max(100),
+  foundHex: HexSchema,
+})
+export type DailyScorePayload = z.output<typeof DailyScorePayloadSchema>
+
+export const DailySyncRequestPayloadSchema = z.object({
+  dailyKey: DailyKeySchema,
+})
+export type DailySyncRequestPayload = z.output<typeof DailySyncRequestPayloadSchema>
+
+export const DailyEntrySchema = z.object({
+  id: z.string().min(1),
+  nickname: z.string().trim().min(1).max(20),
+  score: z.number().int().min(0).max(100).nullable(),
+  foundHex: HexSchema.nullable(),
+})
+export type DailyEntry = z.output<typeof DailyEntrySchema>
+
+export const DailySyncPayloadSchema = z.object({
+  dailyKey: DailyKeySchema,
+  entries: z.array(DailyEntrySchema).max(200),
+})
+export type DailySyncPayload = z.output<typeof DailySyncPayloadSchema>
+
 export const MessagePayloadSchemas = {
   hello: HelloPayloadSchema,
   state: StatePayloadSchema,
@@ -114,6 +143,9 @@ export const MessagePayloadSchemas = {
   'end-round': EndRoundPayloadSchema,
   'next-round': NextRoundPayloadSchema,
   'host-left': HostLeftPayloadSchema,
+  'daily-score': DailyScorePayloadSchema,
+  'daily-sync-request': DailySyncRequestPayloadSchema,
+  'daily-sync': DailySyncPayloadSchema,
 } as const
 
 export type RoomMessageType = keyof typeof MessagePayloadSchemas

@@ -125,3 +125,35 @@ export async function bestForTarget(
   }
   return best
 }
+
+export async function getDailyRound(
+  dailyKey: string,
+  database: ColorHuntDB = db,
+): Promise<RoundRecord | undefined> {
+  const rounds = await listRounds({ mode: 'daily' }, database)
+  let match: RoundRecord | undefined
+  for (const round of rounds) {
+    if (round.dailyKey !== dailyKey) {
+      continue
+    }
+    if (
+      match === undefined ||
+      round.score > match.score ||
+      (round.score === match.score && round.playedAt > match.playedAt)
+    ) {
+      match = round
+    }
+  }
+  return match
+}
+
+export async function listDailyKeys(database: ColorHuntDB = db): Promise<string[]> {
+  const rounds = await listRounds({ mode: 'daily' }, database)
+  const keys = new Set<string>()
+  for (const round of rounds) {
+    if (round.dailyKey) {
+      keys.add(round.dailyKey)
+    }
+  }
+  return [...keys].sort()
+}
