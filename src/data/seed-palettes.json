@@ -1,0 +1,482 @@
+[
+  {
+    "id": "s-001",
+    "colors": ["#FBE4E8", "#F4C2CF", "#CFE6F2", "#A8D0E6"],
+    "tags": ["pastel", "light"]
+  },
+  {
+    "id": "s-002",
+    "colors": ["#E6F4EA", "#C2E3CC", "#F9EBC8", "#F2CFA0"],
+    "tags": ["pastel", "nature"]
+  },
+  {
+    "id": "s-003",
+    "colors": ["#EAE2F8", "#D2C1F0", "#F8D7E8", "#F2B6D2"],
+    "tags": ["pastel", "light"]
+  },
+  {
+    "id": "s-004",
+    "colors": ["#FFF4D9", "#FFE1A8", "#FAD2C4", "#F2B5A7"],
+    "tags": ["pastel", "warm"]
+  },
+  {
+    "id": "s-005",
+    "colors": ["#D9F0EE", "#B5DFDC", "#DFECF7", "#BDD4EB"],
+    "tags": ["pastel", "cool", "ocean"]
+  },
+  {
+    "id": "s-006",
+    "colors": ["#F2E9E4", "#E2D1C8", "#C9ADA7", "#B8C7B6"],
+    "tags": ["pastel", "muted"]
+  },
+  {
+    "id": "s-007",
+    "colors": ["#E3F6F5", "#BAE8E8", "#FFF0F3", "#FFC8D6"],
+    "tags": ["pastel", "light"]
+  },
+  {
+    "id": "s-008",
+    "colors": ["#F4F1DE", "#E8D5B7", "#C6D8D3", "#B5C2E3"],
+    "tags": ["pastel", "muted"]
+  },
+  {
+    "id": "s-009",
+    "colors": ["#FF2E63", "#FF9A00", "#FFD500", "#08D9D6"],
+    "tags": ["vivid", "warm"]
+  },
+  {
+    "id": "s-010",
+    "colors": ["#4361EE", "#7209B7", "#F72585", "#4CC9F0"],
+    "tags": ["vivid", "cool"]
+  },
+  {
+    "id": "s-011",
+    "colors": ["#00B4D8", "#00F5D4", "#9B5DE5", "#F15BB5"],
+    "tags": ["vivid", "cool"]
+  },
+  {
+    "id": "s-012",
+    "colors": ["#FF5400", "#FF9E00", "#38B000", "#0077B6"],
+    "tags": ["vivid", "warm"]
+  },
+  {
+    "id": "s-013",
+    "colors": ["#D90429", "#EF233C", "#FFB703", "#023047"],
+    "tags": ["vivid", "retro"]
+  },
+  {
+    "id": "s-014",
+    "colors": ["#00A878", "#22D1EE", "#F9F871", "#FF6B6B"],
+    "tags": ["vivid", "nature"]
+  },
+  {
+    "id": "s-015",
+    "colors": ["#8338EC", "#FF006E", "#FB5607", "#FFBE0B"],
+    "tags": ["vivid", "sunset"]
+  },
+  {
+    "id": "s-016",
+    "colors": ["#006D77", "#00C2CB", "#FF4D6D", "#FFD166"],
+    "tags": ["vivid", "ocean"]
+  },
+  {
+    "id": "s-017",
+    "colors": ["#6E7F80", "#95A5A6", "#BCC5C4", "#D8DDD9"],
+    "tags": ["muted", "cool"]
+  },
+  {
+    "id": "s-018",
+    "colors": ["#8D7B74", "#B2A19A", "#D3C6BE", "#E9E1DC"],
+    "tags": ["muted", "warm", "earthy"]
+  },
+  {
+    "id": "s-019",
+    "colors": ["#5E6472", "#7C8697", "#A9B4C2", "#D6DCE2"],
+    "tags": ["muted", "cool"]
+  },
+  {
+    "id": "s-020",
+    "colors": ["#7A8471", "#9FA896", "#C7CBBF", "#E6E7DF"],
+    "tags": ["muted", "nature"]
+  },
+  {
+    "id": "s-021",
+    "colors": ["#9A7B7C", "#B89A9B", "#D6C0BF", "#EEE2E1"],
+    "tags": ["muted", "light"]
+  },
+  {
+    "id": "s-022",
+    "colors": ["#5F6F78", "#8897A1", "#B5C2C9", "#DFE6E8"],
+    "tags": ["muted", "ocean"]
+  },
+  {
+    "id": "s-023",
+    "colors": ["#8F7E6D", "#B0A18E", "#CFC2B2", "#EAE1D6"],
+    "tags": ["muted", "earthy"]
+  },
+  {
+    "id": "s-024",
+    "colors": ["#6C5F73", "#8E7F94", "#B9AEBE", "#E1DCE3"],
+    "tags": ["muted", "retro"]
+  },
+  {
+    "id": "s-025",
+    "colors": ["#8B2635", "#C84B31", "#EC9B3B", "#F7D08A"],
+    "tags": ["warm", "sunset"]
+  },
+  {
+    "id": "s-026",
+    "colors": ["#6F1D1B", "#BB4D00", "#E07A5F", "#F2CC8F"],
+    "tags": ["warm", "earthy"]
+  },
+  {
+    "id": "s-027",
+    "colors": ["#9E2A2B", "#E09F3E", "#FFF3B0", "#540B0E"],
+    "tags": ["warm", "retro"]
+  },
+  {
+    "id": "s-028",
+    "colors": ["#B5651D", "#D98A3E", "#F0B67F", "#FCE4C4"],
+    "tags": ["warm", "light"]
+  },
+  {
+    "id": "s-029",
+    "colors": ["#A4243B", "#D86C4F", "#F2A65A", "#F8E1A6"],
+    "tags": ["warm", "sunset"]
+  },
+  {
+    "id": "s-030",
+    "colors": ["#7F2B28", "#B34B3B", "#D97C59", "#EFC5A1"],
+    "tags": ["warm", "muted"]
+  },
+  {
+    "id": "s-031",
+    "colors": ["#C15326", "#E28413", "#F6C90E", "#FFF2B2"],
+    "tags": ["warm", "vivid"]
+  },
+  {
+    "id": "s-032",
+    "colors": ["#5C3A2E", "#9C523B", "#D4845A", "#F1C8A8"],
+    "tags": ["warm", "earthy"]
+  },
+  {
+    "id": "s-033",
+    "colors": ["#1D3557", "#457B9D", "#A8DADC", "#F1FAEE"],
+    "tags": ["cool", "ocean"]
+  },
+  {
+    "id": "s-034",
+    "colors": ["#223843", "#4A6FA5", "#7B9EC7", "#DCE6F2"],
+    "tags": ["cool", "light"]
+  },
+  {
+    "id": "s-035",
+    "colors": ["#2B2D42", "#5C6B9C", "#95A3D4", "#E4E8F5"],
+    "tags": ["cool", "muted"]
+  },
+  {
+    "id": "s-036",
+    "colors": ["#144552", "#2D6A7B", "#5BA4B5", "#BFE6EC"],
+    "tags": ["cool", "ocean"]
+  },
+  {
+    "id": "s-037",
+    "colors": ["#2F3E46", "#52796F", "#84A98C", "#CAD2C5"],
+    "tags": ["cool", "nature"]
+  },
+  {
+    "id": "s-038",
+    "colors": ["#3A0CA3", "#4895EF", "#72EFDD", "#E0FBF7"],
+    "tags": ["cool", "vivid"]
+  },
+  {
+    "id": "s-039",
+    "colors": ["#283655", "#4D648D", "#9FB6D4", "#E8EFF7"],
+    "tags": ["cool", "light"]
+  },
+  {
+    "id": "s-040",
+    "colors": ["#1B4332", "#40916C", "#74C69D", "#D8F3DC"],
+    "tags": ["cool", "nature"]
+  },
+  {
+    "id": "s-041",
+    "colors": ["#4A3B32", "#7F6049", "#B48E6E", "#DFCBB5"],
+    "tags": ["earthy", "warm"]
+  },
+  {
+    "id": "s-042",
+    "colors": ["#3E3A2F", "#6C644E", "#A39B7E", "#D9D4C5"],
+    "tags": ["earthy", "muted"]
+  },
+  {
+    "id": "s-043",
+    "colors": ["#5B4636", "#8A6F52", "#BFA686", "#E8DCC8"],
+    "tags": ["earthy", "retro"]
+  },
+  {
+    "id": "s-044",
+    "colors": ["#4E3629", "#8E4B32", "#C97D56", "#EAD2BE"],
+    "tags": ["earthy", "warm"]
+  },
+  {
+    "id": "s-045",
+    "colors": ["#3B4236", "#667058", "#9CA48B", "#DADCC9"],
+    "tags": ["earthy", "nature"]
+  },
+  {
+    "id": "s-046",
+    "colors": ["#5E4C3E", "#997B66", "#C8B098", "#F1E8DD"],
+    "tags": ["earthy", "light"]
+  },
+  {
+    "id": "s-047",
+    "colors": ["#473129", "#7B4E3F", "#B27A63", "#E2C3B2"],
+    "tags": ["earthy", "warm"]
+  },
+  {
+    "id": "s-048",
+    "colors": ["#2E332B", "#565E4D", "#8B9177", "#CCCBB8"],
+    "tags": ["earthy", "nature"]
+  },
+  {
+    "id": "s-049",
+    "colors": ["#0D1117", "#161B22", "#30363D", "#58A6FF"],
+    "tags": ["dark", "cool"]
+  },
+  {
+    "id": "s-050",
+    "colors": ["#121013", "#2B2129", "#5C3D4A", "#C97B84"],
+    "tags": ["dark", "muted"]
+  },
+  {
+    "id": "s-051",
+    "colors": ["#0B132B", "#1C2541", "#3A506B", "#5BC0BE"],
+    "tags": ["dark", "ocean"]
+  },
+  {
+    "id": "s-052",
+    "colors": ["#181411", "#2F261F", "#6B4E31", "#D4A373"],
+    "tags": ["dark", "earthy"]
+  },
+  {
+    "id": "s-053",
+    "colors": ["#111A14", "#1F3326", "#355E43", "#7FB069"],
+    "tags": ["dark", "nature"]
+  },
+  {
+    "id": "s-054",
+    "colors": ["#1A1423", "#372549", "#774C60", "#B75D69"],
+    "tags": ["dark", "sunset"]
+  },
+  {
+    "id": "s-055",
+    "colors": ["#101820", "#1E2D3B", "#3B5266", "#F2AA4C"],
+    "tags": ["dark", "retro"]
+  },
+  {
+    "id": "s-056",
+    "colors": ["#160F29", "#246A73", "#368F8B", "#F3DFC1"],
+    "tags": ["dark", "cool"]
+  },
+  {
+    "id": "s-057",
+    "colors": ["#FAF9F6", "#F0EDE5", "#DFD9CE", "#C8C0B2"],
+    "tags": ["light", "muted"]
+  },
+  {
+    "id": "s-058",
+    "colors": ["#F8FBFD", "#E7F0F5", "#CDE0EA", "#A4C5D6"],
+    "tags": ["light", "cool", "ocean"]
+  },
+  {
+    "id": "s-059",
+    "colors": ["#FCF8F5", "#F5EBE3", "#E9D5C7", "#D5B59E"],
+    "tags": ["light", "warm"]
+  },
+  {
+    "id": "s-060",
+    "colors": ["#F5F9F5", "#E4EFE4", "#C9DFC9", "#A3C6A3"],
+    "tags": ["light", "nature"]
+  },
+  {
+    "id": "s-061",
+    "colors": ["#FBF7FC", "#F0E6F5", "#DECAEA", "#C4A3D9"],
+    "tags": ["light", "pastel"]
+  },
+  {
+    "id": "s-062",
+    "colors": ["#FFFDF7", "#FAF3DF", "#F0E2BA", "#DEC98E"],
+    "tags": ["light", "warm"]
+  },
+  {
+    "id": "s-063",
+    "colors": ["#F4F6F9", "#E3E8EE", "#CBD4DF", "#A4B2C4"],
+    "tags": ["light", "cool"]
+  },
+  {
+    "id": "s-064",
+    "colors": ["#FDF7F5", "#F6E7E1", "#EBD0C6", "#D9AEA0"],
+    "tags": ["light", "pastel"]
+  },
+  {
+    "id": "s-065",
+    "colors": ["#264653", "#2A9D8F", "#E9C46A", "#E76F51"],
+    "tags": ["retro", "warm"]
+  },
+  {
+    "id": "s-066",
+    "colors": ["#3D405B", "#E07A5F", "#F2CC8F", "#81B29A"],
+    "tags": ["retro", "muted"]
+  },
+  {
+    "id": "s-067",
+    "colors": ["#2B2118", "#A84A2D", "#D69E2E", "#EFE6D5"],
+    "tags": ["retro", "earthy"]
+  },
+  {
+    "id": "s-068",
+    "colors": ["#1C3144", "#D00000", "#FFBA08", "#F4F1DE"],
+    "tags": ["retro", "vivid"]
+  },
+  {
+    "id": "s-069",
+    "colors": ["#4F345A", "#B24C63", "#E8875E", "#F4D6A0"],
+    "tags": ["retro", "sunset"]
+  },
+  {
+    "id": "s-070",
+    "colors": ["#2C5F63", "#649B92", "#E3B261", "#D96B43"],
+    "tags": ["retro", "ocean"]
+  },
+  {
+    "id": "s-071",
+    "colors": ["#4A5240", "#9E8C4F", "#D97F3E", "#F0E5CC"],
+    "tags": ["retro", "earthy"]
+  },
+  {
+    "id": "s-072",
+    "colors": ["#354F52", "#84A98C", "#E0B167", "#C86D51"],
+    "tags": ["retro", "nature"]
+  },
+  {
+    "id": "s-073",
+    "colors": ["#1E3F20", "#345830", "#6B8E4E", "#C2D8A3"],
+    "tags": ["nature", "dark"]
+  },
+  {
+    "id": "s-074",
+    "colors": ["#2D4739", "#557C55", "#93B584", "#DFE8D4"],
+    "tags": ["nature", "muted"]
+  },
+  {
+    "id": "s-075",
+    "colors": ["#3B5E48", "#6C9A76", "#A7C9A4", "#EAF4E7"],
+    "tags": ["nature", "cool"]
+  },
+  {
+    "id": "s-076",
+    "colors": ["#4A5D23", "#7F943E", "#BAC46E", "#EDEEC9"],
+    "tags": ["nature", "earthy"]
+  },
+  {
+    "id": "s-077",
+    "colors": ["#1F4E5F", "#478978", "#8FC0A9", "#E6F2E9"],
+    "tags": ["nature", "ocean"]
+  },
+  {
+    "id": "s-078",
+    "colors": ["#5D4037", "#558B2F", "#9CCC65", "#E8F5E9"],
+    "tags": ["nature", "earthy"]
+  },
+  {
+    "id": "s-079",
+    "colors": ["#26532B", "#4F9D69", "#9FD356", "#F1F7ED"],
+    "tags": ["nature", "vivid"]
+  },
+  {
+    "id": "s-080",
+    "colors": ["#35524A", "#627C6B", "#94A89A", "#E2E8E1"],
+    "tags": ["nature", "muted"]
+  },
+  {
+    "id": "s-081",
+    "colors": ["#2D1E3E", "#7B2D5F", "#E85D75", "#FFC07F"],
+    "tags": ["sunset", "vivid"]
+  },
+  {
+    "id": "s-082",
+    "colors": ["#3B1C32", "#9A3453", "#E87A5D", "#F9C784"],
+    "tags": ["sunset", "warm"]
+  },
+  {
+    "id": "s-083",
+    "colors": ["#432344", "#8E3B46", "#D97254", "#F4D19B"],
+    "tags": ["sunset", "retro"]
+  },
+  {
+    "id": "s-084",
+    "colors": ["#1E2038", "#613F75", "#CF6766", "#F7B267"],
+    "tags": ["sunset", "dark"]
+  },
+  {
+    "id": "s-085",
+    "colors": ["#5E2C46", "#B34B67", "#EE8E75", "#FCE2B8"],
+    "tags": ["sunset", "pastel"]
+  },
+  {
+    "id": "s-086",
+    "colors": ["#352242", "#9B4F66", "#F28D64", "#FFE0A3"],
+    "tags": ["sunset", "warm"]
+  },
+  {
+    "id": "s-087",
+    "colors": ["#2F243A", "#7A4865", "#D67D6D", "#F5CCA0"],
+    "tags": ["sunset", "muted"]
+  },
+  {
+    "id": "s-088",
+    "colors": ["#471D3C", "#A4303F", "#F26430", "#FFCE5C"],
+    "tags": ["sunset", "vivid"]
+  },
+  {
+    "id": "s-089",
+    "colors": ["#03254C", "#1167B1", "#2A9DF4", "#D0EFFF"],
+    "tags": ["ocean", "cool"]
+  },
+  {
+    "id": "s-090",
+    "colors": ["#0B3C49", "#1B6B7A", "#4BA3B5", "#C7E9EE"],
+    "tags": ["ocean", "nature"]
+  },
+  {
+    "id": "s-091",
+    "colors": ["#06283D", "#1363DF", "#47B5FF", "#DFF6FF"],
+    "tags": ["ocean", "vivid"]
+  },
+  {
+    "id": "s-092",
+    "colors": ["#0E2A3B", "#23536B", "#5289A1", "#B8D6E0"],
+    "tags": ["ocean", "dark"]
+  },
+  {
+    "id": "s-093",
+    "colors": ["#16425B", "#2F6690", "#81C3D7", "#E6F4F7"],
+    "tags": ["ocean", "light"]
+  },
+  {
+    "id": "s-094",
+    "colors": ["#0A4D57", "#1F8A9C", "#6CC4C8", "#D7F1F0"],
+    "tags": ["ocean", "cool"]
+  },
+  {
+    "id": "s-095",
+    "colors": ["#1A3B47", "#3A6B7C", "#79A8B5", "#DCEBEF"],
+    "tags": ["ocean", "muted"]
+  },
+  {
+    "id": "s-096",
+    "colors": ["#0F4C5C", "#2E86AB", "#7EC8C2", "#EDF7F6"],
+    "tags": ["ocean", "pastel"]
+  }
+]
