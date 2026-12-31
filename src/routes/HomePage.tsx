@@ -44,19 +44,25 @@ export function HomePage() {
             to="/solo"
             aria-label="Play solo"
             title="Play solo"
-            style={{ borderColor: pair.fg, color: pair.fg }}
-            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[1.5px] transition-opacity duration-150 hover:opacity-80"
+            style={{
+              backgroundColor: `color-mix(in srgb, ${pair.fg} 12%, transparent)`,
+              color: pair.fg,
+            }}
+            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-opacity duration-150 hover:opacity-80"
           >
-            <Person className="h-5 w-5" weight="regular" aria-hidden="true" />
+            <Person className="h-5 w-5" weight="bold" aria-hidden="true" />
           </Link>
 
           <Link
             to="/friends"
             title="Play with friends"
-            style={{ borderColor: pair.fg, color: pair.fg }}
-            className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full border-[1.5px] px-4 text-xs font-bold tracking-[0.08em] uppercase transition-opacity duration-150 hover:opacity-80"
+            style={{
+              backgroundColor: `color-mix(in srgb, ${pair.fg} 12%, transparent)`,
+              color: pair.fg,
+            }}
+            className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full px-4 text-xs font-bold tracking-[0.08em] uppercase transition-opacity duration-150 hover:opacity-80"
           >
-            <UsersThree className="h-4 w-4" weight="regular" aria-hidden="true" />
+            <UsersThree className="h-4 w-4" weight="bold" aria-hidden="true" />
             <span>CODE</span>
             <span className="sr-only"> — Play with friends</span>
           </Link>
@@ -65,10 +71,13 @@ export function HomePage() {
             to="/daily"
             aria-label="Daily colour"
             title="Daily colour"
-            style={{ borderColor: pair.fg, color: pair.fg }}
-            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[1.5px] transition-opacity duration-150 hover:opacity-80"
+            style={{
+              backgroundColor: `color-mix(in srgb, ${pair.fg} 12%, transparent)`,
+              color: pair.fg,
+            }}
+            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full transition-opacity duration-150 hover:opacity-80"
           >
-            <Globe className="h-5 w-5" weight="regular" aria-hidden="true" />
+            <Globe className="h-5 w-5" weight="bold" aria-hidden="true" />
           </Link>
         </div>
       </div>
