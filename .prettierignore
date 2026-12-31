@@ -1,0 +1,10 @@
+dist
+coverage
+test-results
+playwright-report
+AGENTS.md
+prompts.md
+PROGRESS.md
+Markdown(1).md
+Markdown(2).md
+make-pack-prompt.md
