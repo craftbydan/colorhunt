@@ -3,6 +3,33 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121210" media="(prefers-color-scheme: dark)" />
+    <script>
+      ;(function () {
+        var pref = 'system'
+        try {
+          var stored = window.localStorage.getItem('colorhunt:theme')
+          if (stored === 'light' || stored === 'dark' || stored === 'system') {
+            pref = stored
+          }
+        } catch {
+          pref = 'system'
+        }
+        var theme = pref
+        if (theme === 'system') {
+          try {
+            theme =
+              window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light'
+          } catch {
+            theme = 'light'
+          }
+        }
+        document.documentElement.dataset.theme = theme
+      })()
+    </script>
     <title>colorhunt</title>
   </head>
   <body>

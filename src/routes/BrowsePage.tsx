@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { AlertCircle } from 'lucide-react'
 import { type FormEvent, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { PaletteCard } from '../components/PaletteCard'
@@ -86,21 +87,52 @@ export function BrowsePage() {
 
   return (
     <section className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold tracking-tight">Browse palettes</h1>
+      <div className="space-y-1">
+        <h1 className="text-2xl font-bold tracking-tight text-text">Browse palettes</h1>
+        <p className="text-sm text-text-muted">
+          Click any stripe to copy its hex, filter by tag, or search for the closest colour match.
+        </p>
+      </div>
 
-        <div className="flex flex-wrap items-center gap-3">
+      <div className="flex flex-col gap-4 rounded-xl border border-border bg-surface-raised p-4 md:flex-row md:items-end md:justify-between">
+        <form onSubmit={handleColorSubmit} className="flex flex-wrap items-end gap-2" noValidate>
+          <label className="flex flex-col gap-1 text-sm font-medium text-text">
+            <span>Find by colour</span>
+            <input
+              type="text"
+              placeholder="#1A2B3C"
+              value={colorInput}
+              onChange={(event) => setColorInput(event.target.value)}
+              className="min-h-11 w-36 rounded-md border border-border bg-surface px-3 font-mono text-sm text-text placeholder:text-text-muted"
+            />
+          </label>
+          <button
+            type="submit"
+            className="min-h-11 rounded-md bg-accent px-4 text-sm font-medium text-accent-text transition-opacity duration-150 hover:opacity-90"
+          >
+            Find
+          </button>
+          <button
+            type="button"
+            onClick={handleClearColor}
+            className="min-h-11 rounded-md border border-border bg-surface px-4 text-sm font-medium text-text transition-colors duration-150 hover:bg-surface-raised"
+          >
+            Clear
+          </button>
+        </form>
+
+        <div className="flex flex-wrap items-center gap-3 md:justify-end">
           {activeColor !== null ? (
-            <span className="text-sm font-medium text-neutral-700">Sorted by closest colour</span>
+            <span className="text-sm font-medium text-text-muted">Sorted by closest colour</span>
           ) : null}
-          <label className="flex items-center gap-2 text-sm font-medium text-neutral-700">
+          <label className="flex items-center gap-2 text-sm font-medium text-text">
             <span>Sort</span>
             <select
               aria-label="Sort palettes"
               value={sort}
               disabled={activeColor !== null}
               onChange={(event) => updateParams(tag, event.target.value as Sort)}
-              className="min-h-11 rounded-md border border-neutral-300 bg-white px-3 text-sm text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900 disabled:cursor-not-allowed disabled:opacity-50"
+              className="min-h-11 rounded-md border border-border bg-surface px-3 text-sm text-text disabled:cursor-not-allowed disabled:opacity-50"
             >
               <option value="featured">Featured</option>
               <option value="lightest">Lightest first</option>
@@ -110,48 +142,30 @@ export function BrowsePage() {
         </div>
       </div>
 
-      <form onSubmit={handleColorSubmit} className="flex flex-wrap items-end gap-2" noValidate>
-        <label className="flex flex-col gap-1 text-sm font-medium text-neutral-700">
-          <span>Find by colour</span>
-          <input
-            type="text"
-            placeholder="#1A2B3C"
-            value={colorInput}
-            onChange={(event) => setColorInput(event.target.value)}
-            className="min-h-11 w-40 rounded-md border border-neutral-300 bg-white px-3 font-mono text-sm text-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
-          />
-        </label>
-        <button
-          type="submit"
-          className="min-h-11 rounded-md bg-neutral-900 px-4 text-sm font-medium text-white hover:bg-neutral-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
-        >
-          Find
-        </button>
-        <button
-          type="button"
-          onClick={handleClearColor}
-          className="min-h-11 rounded-md border border-neutral-300 bg-white px-4 text-sm font-medium text-neutral-900 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
-        >
-          Clear
-        </button>
-      </form>
-
       {colorError !== null ? (
-        <p role="alert" className="text-sm font-medium text-rose-700">
-          {colorError}
+        <p
+          role="alert"
+          className="flex items-center gap-2 rounded-md border border-danger-border bg-danger-bg px-3 py-2 text-sm font-medium text-danger"
+        >
+          <AlertCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{colorError}</span>
         </p>
       ) : null}
 
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by tag">
+      <div
+        className="-mx-4 flex flex-nowrap gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0"
+        role="group"
+        aria-label="Filter by tag"
+      >
         <button
           type="button"
           aria-pressed={tag === null}
           onClick={() => updateParams(null, sort)}
           className={[
-            'min-h-11 rounded-full border px-3.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900',
+            'min-h-11 shrink-0 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150',
             tag === null
-              ? 'border-neutral-900 bg-neutral-900 text-white'
-              : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-100',
+              ? 'border-accent bg-accent text-accent-text'
+              : 'border-border bg-surface-raised text-text-muted hover:text-text',
           ].join(' ')}
         >
           All
@@ -165,10 +179,10 @@ export function BrowsePage() {
               aria-pressed={isPressed}
               onClick={() => updateParams(entry, sort)}
               className={[
-                'min-h-11 rounded-full border px-3.5 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900',
+                'min-h-11 shrink-0 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors duration-150',
                 isPressed
-                  ? 'border-neutral-900 bg-neutral-900 text-white'
-                  : 'border-neutral-300 bg-white text-neutral-700 hover:bg-neutral-100',
+                  ? 'border-accent bg-accent text-accent-text'
+                  : 'border-border bg-surface-raised text-text-muted hover:text-text',
               ].join(' ')}
             >
               {TAG_LABELS[entry]}
@@ -177,16 +191,23 @@ export function BrowsePage() {
         })}
       </div>
 
-      <p role="status" className="text-sm text-neutral-600">
+      <p role="status" className="text-sm text-text-muted">
         {`Showing ${visible.length} of ${filtered.length} palettes`}
       </p>
 
       {filtered.length === 0 ? (
-        <p className="rounded-lg border border-neutral-200 bg-white p-6 text-sm text-neutral-700">
-          No palettes match this filter.
-        </p>
+        <div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-border bg-surface-raised p-10 text-center">
+          <p className="text-sm text-text-muted">No palettes match this filter.</p>
+          <button
+            type="button"
+            onClick={() => updateParams(null, 'featured', null)}
+            className="min-h-11 rounded-md bg-accent px-4 text-sm font-medium text-accent-text transition-opacity duration-150 hover:opacity-90"
+          >
+            Reset filters
+          </button>
+        </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {visible.map((palette) => (
             <PaletteCard
               key={palette.id}
@@ -202,7 +223,7 @@ export function BrowsePage() {
       )}
 
       {hasMore ? (
-        <div className="flex justify-center">
+        <div className="flex justify-center pt-2">
           <button
             type="button"
             onClick={() =>
@@ -211,7 +232,7 @@ export function BrowsePage() {
                 count: visibleCount + PAGE_SIZE,
               })
             }
-            className="min-h-11 rounded-md border border-neutral-300 bg-white px-5 text-sm font-medium text-neutral-900 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-neutral-900"
+            className="min-h-11 rounded-md border border-border bg-surface-raised px-5 text-sm font-medium text-text transition-colors duration-150 hover:bg-surface"
           >
             Load more
           </button>
