@@ -1,4 +1,4 @@
-import { Check, RotateCcw } from 'lucide-react'
+import { ArrowCounterClockwise, Check } from '@phosphor-icons/react'
 import {
   useCallback,
   useEffect,
@@ -264,13 +264,13 @@ export function ReticlePicker({ photoUrl, onConfirm, onRetake }: ReticlePickerPr
   return (
     <div className="flex flex-col gap-5 rounded-2xl border border-border bg-surface-raised p-4 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h2 className="text-lg font-semibold">Pick the colour spot</h2>
+        <h2 className="font-display text-xl font-bold tracking-tight">Pick the colour spot</h2>
         <button
           type="button"
           onClick={onRetake}
-          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-border px-4 py-2 text-sm font-medium text-text hover:bg-surface"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-border-strong px-4 py-2 text-sm font-medium text-text transition-colors duration-150 hover:bg-surface-sunken"
         >
-          <RotateCcw className="h-4 w-4" aria-hidden="true" />
+          <ArrowCounterClockwise className="h-4 w-4" weight="bold" aria-hidden="true" />
           Retake photo
         </button>
       </div>
@@ -290,7 +290,7 @@ export function ReticlePicker({ photoUrl, onConfirm, onRetake }: ReticlePickerPr
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
         onPointerCancel={handlePointerUp}
-        className="relative cursor-crosshair overflow-hidden rounded-xl bg-surface touch-none select-none"
+        className="relative cursor-crosshair touch-none select-none overflow-hidden rounded-xl bg-surface-sunken"
         data-testid="reticle-stage"
       >
         <canvas ref={canvasRef} className="block h-auto w-full" />
@@ -302,14 +302,14 @@ export function ReticlePicker({ photoUrl, onConfirm, onRetake }: ReticlePickerPr
             aria-describedby={statusId}
             onKeyDown={handleKeyDown}
             style={{ left: `${leftPct}%`, top: `${topPct}%` }}
-            className="absolute flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-transparent shadow-[0_0_0_2px_rgba(0,0,0,0.65)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            className="absolute flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-transparent ring-2 ring-black/80"
           >
             <span
-              className="pointer-events-none block h-px w-5 bg-white shadow-[0_0_2px_rgba(0,0,0,0.9)]"
+              className="pointer-events-none block h-px w-5 bg-white shadow-[0_0_2px_rgba(0,0,0,0.95)]"
               aria-hidden="true"
             />
             <span
-              className="pointer-events-none absolute block h-5 w-px bg-white shadow-[0_0_2px_rgba(0,0,0,0.9)]"
+              className="pointer-events-none absolute block h-5 w-px bg-white shadow-[0_0_2px_rgba(0,0,0,0.95)]"
               aria-hidden="true"
             />
           </button>
@@ -325,7 +325,7 @@ export function ReticlePicker({ photoUrl, onConfirm, onRetake }: ReticlePickerPr
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-4">
           <div
-            className="h-16 w-16 shrink-0 rounded-xl border border-border"
+            className="h-16 w-16 shrink-0 rounded-xl border border-border-strong"
             style={{ backgroundColor: sampled?.hex ?? 'transparent' }}
             aria-hidden="true"
           />
@@ -334,10 +334,10 @@ export function ReticlePicker({ photoUrl, onConfirm, onRetake }: ReticlePickerPr
             width={CROP_CANVAS_SIZE}
             height={CROP_CANVAS_SIZE}
             aria-label="Magnified preview of selected area"
-            className="h-16 w-16 shrink-0 rounded-xl border border-border bg-surface"
+            className="h-16 w-16 shrink-0 rounded-xl border border-border-strong bg-surface-sunken"
           />
           <div className="flex flex-col">
-            <span className="text-base font-semibold">{sampled?.name ?? 'Sampling…'}</span>
+            <span className="font-display text-base font-bold">{sampled?.name ?? 'Sampling…'}</span>
             <span className="font-mono text-sm text-text-muted">{sampled?.hex ?? '—'}</span>
           </div>
         </div>
@@ -346,9 +346,9 @@ export function ReticlePicker({ photoUrl, onConfirm, onRetake }: ReticlePickerPr
           type="button"
           onClick={handleConfirm}
           disabled={!sampled}
-          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-text transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-text transition-opacity duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <Check className="h-4 w-4" aria-hidden="true" />
+          <Check className="h-4 w-4" weight="bold" aria-hidden="true" />
           Use this colour
         </button>
       </div>

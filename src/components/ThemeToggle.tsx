@@ -1,13 +1,13 @@
-import { Monitor, Moon, Sun } from 'lucide-react'
+import { Desktop, Moon, Sun } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { applyTheme, getStoredTheme, setStoredTheme, type ThemePreference } from '../lib/theme'
 
 const OPTIONS: ReadonlyArray<{
   value: ThemePreference
   label: string
-  Icon: typeof Monitor
+  Icon: typeof Desktop
 }> = [
-  { value: 'system', label: 'System', Icon: Monitor },
+  { value: 'system', label: 'System', Icon: Desktop },
   { value: 'light', label: 'Light', Icon: Sun },
   { value: 'dark', label: 'Dark', Icon: Moon },
 ]
@@ -48,7 +48,7 @@ export function ThemeToggle() {
                 : 'text-text-muted hover:bg-surface-raised hover:text-text',
             ].join(' ')}
           >
-            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <Icon className="h-4 w-4 shrink-0" weight="bold" aria-hidden="true" />
             <span className="hidden sm:inline">{label}</span>
           </button>
         )

@@ -1,5 +1,6 @@
-import { Camera, RefreshCw, Upload, X } from 'lucide-react'
+import { ArrowsClockwise, Camera, UploadSimple, X } from '@phosphor-icons/react'
 import { useCallback, useEffect, useId, useRef, useState, type ChangeEvent } from 'react'
+import { toast } from 'sonner'
 import { describeCameraError, isCameraSupported, startRearCamera, stopStream } from '../lib/camera'
 
 export interface CapturedPhoto {
@@ -79,7 +80,9 @@ export function PhotoCapture({ onPhoto, onCancel }: PhotoCaptureProps) {
         }
       } catch (err) {
         if (!cancelled) {
-          setCameraError(describeCameraError(err))
+          const message = describeCameraError(err)
+          setCameraError(message)
+          toast.error(message)
           setIsStreamReady(false)
         }
       }
@@ -108,7 +111,9 @@ export function PhotoCapture({ onPhoto, onCancel }: PhotoCaptureProps) {
 
     const ctx = canvas.getContext('2d')
     if (!ctx) {
-      setCameraError("Couldn't capture a photo from the camera. Upload a photo instead.")
+      const message = "Couldn't capture a photo from the camera. Upload a photo instead."
+      setCameraError(message)
+      toast.error(message)
       return
     }
 
@@ -144,11 +149,15 @@ export function PhotoCapture({ onPhoto, onCancel }: PhotoCaptureProps) {
         stopActiveStream()
         onPhoto({ url: reader.result, fileName: file.name })
       } else {
-        setUploadError("Couldn't read that image. Please try another.")
+        const message = "Couldn't read that image. Please try another."
+        setUploadError(message)
+        toast.error(message)
       }
     }
     reader.onerror = () => {
-      setUploadError("Couldn't read that image. Please try another.")
+      const message = "Couldn't read that image. Please try another."
+      setUploadError(message)
+      toast.error(message)
     }
     reader.readAsDataURL(file)
   }
@@ -161,14 +170,14 @@ export function PhotoCapture({ onPhoto, onCancel }: PhotoCaptureProps) {
   return (
     <div className="flex flex-col gap-4 rounded-2xl border border-border bg-surface-raised p-4 sm:p-6">
       <div className="flex items-center justify-between gap-4">
-        <h2 className="text-lg font-semibold">Take or upload a photo</h2>
+        <h2 className="font-display text-xl font-bold tracking-tight">Take or upload a photo</h2>
         <button
           type="button"
           onClick={handleCancel}
-          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border px-3 text-sm font-medium text-text hover:bg-surface"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg border border-border-strong px-3 text-sm font-medium text-text transition-colors duration-150 hover:bg-surface-sunken"
           aria-label="Cancel photo capture"
         >
-          <X className="h-4 w-4" aria-hidden="true" />
+          <X className="h-4 w-4" weight="bold" aria-hidden="true" />
         </button>
       </div>
 
@@ -211,9 +220,9 @@ export function PhotoCapture({ onPhoto, onCancel }: PhotoCaptureProps) {
             type="button"
             onClick={handleTakePhoto}
             disabled={!isStreamReady}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-text transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-text transition-opacity duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
           >
-            <Camera className="h-4 w-4" aria-hidden="true" />
+            <Camera className="h-4 w-4" weight="bold" aria-hidden="true" />
             Take photo
           </button>
         ) : null}
@@ -222,18 +231,18 @@ export function PhotoCapture({ onPhoto, onCancel }: PhotoCaptureProps) {
           <button
             type="button"
             onClick={handleSwitchCamera}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-text hover:bg-surface"
+            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-border-strong px-4 py-2.5 text-sm font-medium text-text transition-colors duration-150 hover:bg-surface-sunken"
           >
-            <RefreshCw className="h-4 w-4" aria-hidden="true" />
+            <ArrowsClockwise className="h-4 w-4" weight="bold" aria-hidden="true" />
             Switch camera
           </button>
         ) : null}
 
         <label
           htmlFor={inputId}
-          className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium text-text hover:bg-surface focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent"
+          className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-border-strong px-4 py-2.5 text-sm font-medium text-text transition-colors duration-150 hover:bg-surface-sunken focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent"
         >
-          <Upload className="h-4 w-4" aria-hidden="true" />
+          <UploadSimple className="h-4 w-4" weight="bold" aria-hidden="true" />
           Upload a photo
           <input
             id={inputId}

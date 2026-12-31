@@ -1,47 +1,61 @@
 @import 'tailwindcss';
-@import '@fontsource-variable/inter';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
 
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
 
 :root {
   color-scheme: light;
-  --surface: #f7f6f3;
+  --surface: #f5f4f0;
   --surface-raised: #ffffff;
-  --text: #1a1917;
-  --text-muted: #57534e;
-  --border: #d6d3cd;
+  --surface-sunken: #ebe9e2;
+  --text: #171614;
+  --text-muted: #524f49;
+  --border: #d4d0c7;
+  --border-strong: #b7b2a6;
   --accent: #0f766e;
   --accent-text: #ffffff;
   --danger: #b91c1c;
   --danger-bg: #fef2f2;
   --danger-border: #fca5a5;
   --success: #065f46;
+  --overlay: rgba(23, 22, 20, 0.56);
 }
 
 [data-theme='dark'] {
   color-scheme: dark;
-  --surface: #121210;
-  --surface-raised: #1c1b18;
+  --surface: #11110f;
+  --surface-raised: #1a1916;
+  --surface-sunken: #0b0b09;
   --text: #f5f4f0;
-  --text-muted: #b5b1a8;
-  --border: #32302b;
+  --text-muted: #b8b3a8;
+  --border: #2f2d28;
+  --border-strong: #46433b;
   --accent: #2dd4bf;
-  --accent-text: #0b1715;
+  --accent-text: #0a1715;
   --danger: #fca5a5;
   --danger-bg: #2a1414;
   --danger-border: #7f1d1d;
   --success: #6ee7b7;
+  --overlay: rgba(0, 0, 0, 0.7);
 }
 
 @theme {
-  --font-sans: 'Inter Variable', 'Inter', system-ui, -apple-system, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --font-display: 'Bricolage Grotesque Variable', 'Bricolage Grotesque', system-ui, sans-serif;
+  --font-sans: 'Geist Variable', 'Geist', system-ui, -apple-system, sans-serif;
+  --font-mono: 'Geist Mono Variable', 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --text-target: clamp(2.5rem, 8vw, 4.75rem);
+  --text-score: clamp(3.5rem, 12vw, 5.5rem);
 
   --color-surface: var(--surface);
   --color-surface-raised: var(--surface-raised);
+  --color-surface-sunken: var(--surface-sunken);
   --color-text: var(--text);
   --color-text-muted: var(--text-muted);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-accent: var(--accent);
   --color-accent-text: var(--accent-text);
   --color-danger: var(--danger);
@@ -56,6 +70,17 @@ body {
   color: var(--text);
   font-family: var(--font-sans);
   overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
 }
 
 :focus-visible {

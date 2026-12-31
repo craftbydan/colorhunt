@@ -124,7 +124,7 @@ describe('SoloPage', () => {
     })
     await user.click(screen.getByRole('button', { name: /use this colour/i }))
 
-    expect(screen.getByText('100')).toBeInTheDocument()
+    expect(await screen.findByText('100')).toBeInTheDocument()
     expect(screen.getByText('out of 100')).toBeInTheDocument()
     expect(screen.getByText('Perfect match')).toBeInTheDocument()
     expect(screen.getByTestId('results-target-swatch')).toHaveTextContent('Target')

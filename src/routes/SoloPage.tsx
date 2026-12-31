@@ -1,5 +1,7 @@
-import { Camera, RefreshCw } from 'lucide-react'
+import { ArrowsClockwise, Camera } from '@phosphor-icons/react'
+import { motion, useReducedMotion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { toast } from 'sonner'
 import { PhotoCapture, type CapturedPhoto } from '../components/PhotoCapture'
 import { ResultsPanel } from '../components/ResultsPanel'
 import { ReticlePicker, type PickedColor } from '../components/ReticlePicker'
@@ -7,6 +9,7 @@ import { type RoundRecord } from '../db/db'
 import { saveRound } from '../db/rounds-repo'
 import { readableTextOn } from '../lib/color'
 import type { Hex } from '../lib/hex'
+import { getTargetRevealTransition } from '../lib/motion'
 import { bestAttempt, MAX_ATTEMPTS, scoreAttempt, type Verdict } from '../lib/scoring'
 import { randomSeed, targetForSeed } from '../lib/targets'
 
@@ -30,6 +33,7 @@ const TIMER_OPTIONS: { value: TimerOption; label: string }[] = [
 ]
 
 export function SoloPage() {
+  const prefersReducedMotion = useReducedMotion() ?? false
   const [seed, setSeed] = useState<string>(() => randomSeed())
   const [step, setStep] = useState<SoloStep>('target')
   const [photo, setPhoto] = useState<CapturedPhoto | null>(null)
@@ -46,6 +50,7 @@ export function SoloPage() {
   const textColor = readableTextOn(target.hex)
   const best = bestAttempt(attempts)
   const latestAttempt = attempts[attempts.length - 1]
+  const revealTransition = getTargetRevealTransition(prefersReducedMotion)
 
   useEffect(() => {
     attemptsRef.current = attempts
@@ -89,6 +94,7 @@ export function SoloPage() {
         await saveRound(record)
       } catch (error) {
         console.warn('Could not save round record', error)
+        toast.error("Couldn't save your round to this device.")
       }
     },
     [target.hex, target.name],
@@ -198,15 +204,23 @@ export function SoloPage() {
   return (
     <section className="flex flex-col gap-6">
       <div
-        className="-mx-4 flex min-h-72 flex-col items-center justify-center gap-4 px-6 py-12 text-center sm:-mx-6 md:mx-0 md:rounded-2xl"
+        className="-mx-4 flex min-h-80 flex-col items-center justify-center gap-4 px-6 py-12 text-center sm:-mx-6 md:mx-0 md:rounded-3xl"
         style={{ backgroundColor: target.hex, color: textColor }}
         data-testid="solo-target-swatch"
       >
-        <p className="text-sm font-medium uppercase tracking-widest">Solo target</p>
-        <h1 className="text-4xl font-bold tracking-tight sm:text-5xl">{target.name}</h1>
+        <p className="text-xs font-semibold uppercase tracking-[0.18em]">Solo target</p>
+        <motion.h1
+          key={seed}
+          initial={prefersReducedMotion ? false : { y: 18, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={revealTransition}
+          className="font-display text-[var(--text-target)] leading-[1.02] font-bold tracking-tight"
+        >
+          {target.name}
+        </motion.h1>
         <p className="font-mono text-lg font-medium">{target.hex}</p>
         {roundActive && timerOption > 0 && remainingSeconds !== null ? (
-          <p className="text-sm font-semibold tabular-nums" role="timer" aria-live="off">
+          <p className="font-mono text-sm font-semibold tabular-nums" role="timer" aria-live="off">
             Time left: {remainingSeconds} s
           </p>
         ) : null}
@@ -222,10 +236,10 @@ export function SoloPage() {
               {TIMER_OPTIONS.map((option) => (
                 <label
                   key={option.value}
-                  className={`inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border px-3 text-sm font-semibold ${
+                  className={`inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center rounded-lg border px-3 font-mono text-sm font-semibold transition-colors duration-150 ${
                     timerOption === option.value
                       ? 'border-accent bg-accent text-accent-text'
-                      : 'border-border bg-surface text-text hover:bg-surface-raised'
+                      : 'border-border-strong bg-surface text-text hover:bg-surface-raised'
                   }`}
                 >
                   <input
@@ -246,17 +260,17 @@ export function SoloPage() {
             <button
               type="button"
               onClick={handleStartRound}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-text transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex min-h-12 min-w-11 items-center justify-center gap-2 rounded-xl bg-accent px-6 py-3 text-base font-semibold text-accent-text transition-opacity duration-150 hover:opacity-90"
             >
-              <Camera className="h-4 w-4" aria-hidden="true" />
+              <Camera className="h-5 w-5" weight="bold" aria-hidden="true" />
               Find it and take a photo
             </button>
             <button
               type="button"
               onClick={handleNewRound}
-              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg border border-border px-5 py-2.5 text-sm font-semibold text-text hover:bg-surface-raised focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+              className="inline-flex min-h-12 min-w-11 items-center justify-center gap-2 rounded-xl border border-border-strong px-5 py-3 text-base font-semibold text-text transition-colors duration-150 hover:bg-surface-raised"
             >
-              <RefreshCw className="h-4 w-4" aria-hidden="true" />
+              <ArrowsClockwise className="h-5 w-5" weight="bold" aria-hidden="true" />
               New colour
             </button>
           </div>

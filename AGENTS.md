@@ -17,7 +17,12 @@ Palette-only UI and repositories from v1 were removed in v2 prompt 9 and remain 
 | Storage | Dexie (IndexedDB) + `dexie-react-hooks` | Structured data, transactions, live queries; far more room than localStorage |
 | Colour maths | culori | Real colour spaces, ΔE2000, WCAG contrast, gamut mapping |
 | Validation | zod | One schema gives runtime validation and static types |
-| Icons | lucide-react | Tree-shakeable SVG icons, no network |
+| Icons | `@phosphor-icons/react` | Consistent maintained icon set, no network |
+| UI primitives | `@base-ui/react` + Tailwind | Base UI by MUI: maintained, accessible, unstyled |
+| Colour swatches | `react-aria-components` | Adobe's accessible colour components |
+| Toasts | `sonner` | Emil Kowalski's toast library |
+| Animated numbers | `@number-flow/react` | Maxwell Barvian's number transitions |
+| Motion | `motion` (`motion/react`) | Layout, enter and exit animation with reduced-motion support |
 | Unit/UI tests | Vitest + Testing Library + jsdom + fake-indexeddb | Same toolchain as Vite; IndexedDB works under test |
 | E2E/a11y | Playwright + @axe-core/playwright | Real-browser checks at 390px and 1440px |
 | Lint/format | ESLint (flat config) + typescript-eslint + react-hooks + jsx-a11y + Prettier | Catches bugs and a11y issues early |
@@ -57,6 +62,25 @@ colorhunt/
    └─ test/                   (setup.ts, harness.test.ts)
 ```
 Tests sit next to the file they test (`hex.ts` → `hex.test.ts`).
+
+## Component sources
+| Job | Library | Why |
+|---|---|---|
+| Dialogs, alert dialogs, drawers, popovers, tooltips, menus, tabs, selects, sliders, switches, toggle groups, scroll areas | `@base-ui/react` + Tailwind | Base UI by MUI: maintained, accessible, unstyled |
+| Colour swatches and colour inputs | `react-aria-components` | Adobe's accessible colour components |
+| Toasts | `sonner` | Emil Kowalski's toast library |
+| Scores, timers, counts | `@number-flow/react` | Maxwell Barvian's number transitions |
+| Signature animations | `motion` (`motion/react`) | Layout, enter and exit animation with reduced-motion support |
+| Icons | `@phosphor-icons/react` | Consistent maintained icon set |
+| Fonts | Fontsource Bricolage Grotesque, Geist, Geist Mono | Self-hosted |
+
+## Design direction
+- **The target colour is the hero**: full-bleed colour screens with the human colour name in very large display type (`Bricolage Grotesque`) and text colour chosen by `readableTextOn`.
+- **Mobile-first 390px** primary layout; 1440px desktop also feels balanced and intentional.
+- **Typography**: `Bricolage Grotesque` for headings, logo, and target names; `Geist` for body and UI; `Geist Mono` for hex codes, scores, and timers (all self-hosted via Fontsource).
+- **Quiet neutral chrome**: WCAG AA light and dark neutral surfaces and hairlines so the hunted colour dominates.
+- **No slop**: no decorative gradients, no glassmorphism, no purple-blue AI default gradients, no emoji UI, no hand-built modals/toasts/tooltips.
+- **Motion rules**: four signature moments only — target reveal (≤ 300ms), swatch comparison (≤ 300ms), score reveal via NumberFlow (up to ~800ms), and scoreboard reorder (≤ 300ms). Springs or ease-out only; nothing loops; nothing blocks input; `prefers-reduced-motion` disables all movement and counting.
 
 ## Data model
 **Conventions:** hex is always uppercase `#RRGGBB`. Timestamps are `Date.now()` milliseconds.
@@ -121,9 +145,15 @@ Tests sit next to the file they test (`hex.ts` → `hex.test.ts`).
 | Everything | `npm run check` | typecheck → lint → format:check → test → build |
 
 ## Use / Avoid libraries
-**Use:** `vite`, `@vitejs/plugin-react`, `react`, `react-dom`, `react-router`, `tailwindcss`, `@tailwindcss/vite`, `dexie`, `dexie-react-hooks`, `culori` (`@types/culori` only if types are missing), `zod`, `lucide-react`, `@fontsource-variable/inter`, `typescript`, `vitest`, `@vitest/coverage-v8`, `jsdom`, `@testing-library/react`, `@testing-library/dom`, `@testing-library/user-event`, `@testing-library/jest-dom`, `fake-indexeddb`, `@playwright/test`, `@axe-core/playwright`, `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y`, `eslint-config-prettier`, `globals`, `prettier`.
+**Use:** `vite`, `@vitejs/plugin-react`, `react`, `react-dom`, `react-router`, `tailwindcss`, `@tailwindcss/vite`, `dexie`, `dexie-react-hooks`, `culori` (`@types/culori` only if types are missing), `zod`, `@phosphor-icons/react`, `@base-ui/react`, `react-aria-components` (colour components only), `sonner`, `@number-flow/react`, `motion`, `@fontsource-variable/bricolage-grotesque`, `@fontsource-variable/geist`, `@fontsource-variable/geist-mono`, `typescript`, `vitest`, `@vitest/coverage-v8`, `jsdom`, `@testing-library/react`, `@testing-library/dom`, `@testing-library/user-event`, `@testing-library/jest-dom`, `fake-indexeddb`, `@playwright/test`, `@axe-core/playwright`, `eslint`, `@eslint/js`, `typescript-eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-jsx-a11y`, `eslint-config-prettier`, `globals`, `prettier`.
 
 **Avoid (and why):**
+- `lucide-react`: replaced by `@phosphor-icons/react`.
+- `@fontsource-variable/inter`: replaced by Bricolage Grotesque, Geist, and Geist Mono.
+- `vaul`: unmaintained since 2024; use `@base-ui/react` drawers/dialogs instead.
+- Radix / shadcn copies: use `@base-ui/react` directly.
+- Hand-built modals, dialogs, drawers, menus, toasts, or tooltips: use `@base-ui/react` and `sonner`.
+- Decorative gradients, glassmorphism, glow, purple-blue AI gradients, emoji UI.
 - `react-router-dom`: dropped in React Router 8; import from `react-router`.
 - Create React App: deprecated.
 - Next.js/Remix/Express/any server framework: no backend is needed.

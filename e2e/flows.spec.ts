@@ -61,6 +61,14 @@ test.describe('core game shell flows', () => {
     await page.goto('library')
     await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
     await page.getByRole('link', { name: 'Back to home' }).click()
+    await expect(page).toHaveURL(/\/colorhunt\/?$/)
+    const dialog = page.getByRole('dialog', { name: 'Pick a nickname' })
+    await dialog.waitFor({ state: 'visible', timeout: 2000 }).catch(() => undefined)
+    if (await dialog.isVisible().catch(() => false)) {
+      await dialog.getByLabel('Nickname').fill('Dan')
+      await dialog.getByRole('button', { name: 'Save nickname' }).click()
+      await expect(dialog).toBeHidden()
+    }
     await expect(page.getByRole('heading', { name: 'colorhunt' })).toBeVisible()
 
     await page.goto('palettes/new')

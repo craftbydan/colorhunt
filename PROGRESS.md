@@ -15,8 +15,8 @@
 | 10 | Target colours, names, seeded randomness and the daily colour | done | — | `color-name-list@14.90.0`, 63 curated targets, seeded RNG, UTC daily target, Solo & Daily UI; 95.58% lines, 56/56 E2E |
 | 11 | Camera capture, reticle sampling and fallbacks | done | — | `sampleRegion`, camera helpers, `PhotoCapture`, `ReticlePicker`, Solo flow, `capture.spec.ts`; 92.75% lines, 64/64 E2E |
 | 12 | Scoring, attempts and the results screen | done | — | Scoring curve, Dexie v3 `rounds`, `ResultsPanel`, Solo 3-attempt rounds + timer, `solo.spec.ts`; 92.39% lines, 68/68 E2E |
-| 13 | Design refresh with curated libraries and motion | in_progress | — | |
-| 14 | Friends rooms with Trystero | pending | | |
+| 13 | Design refresh with curated libraries and motion | done | — | All 9 curated libraries installed at exact pinned versions, zero lucide/dialog, `docs/design/` screenshots, 92.33% lines, 78/78 E2E |
+| 14 | Friends rooms with Trystero | in_progress | — | |
 | 15 | Global daily room and streaks | pending | | |
 | 16 | History, personal bests and shareable result card | pending | | |
 | 17 | Installable PWA and offline play for solo and daily | pending | | |

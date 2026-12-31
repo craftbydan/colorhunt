@@ -1,4 +1,6 @@
-import { type FormEvent, useEffect, useId, useRef, useState } from 'react'
+import { Dialog } from '@base-ui/react/dialog'
+import { type FormEvent, useId, useState } from 'react'
+import { toast } from 'sonner'
 import { MAX_NICKNAME_LENGTH, NICKNAME_ERROR_MESSAGE, setNickname } from '../db/settings-repo'
 
 export interface NicknameDialogProps {
@@ -14,10 +16,7 @@ export function NicknameDialog({
   onSaved,
   onCancel,
 }: NicknameDialogProps) {
-  const dialogRef = useRef<HTMLDialogElement>(null)
-  const titleId = useId()
   const inputId = useId()
-  const helperId = useId()
   const errorId = useId()
   const [value, setValue] = useState(initialValue)
   const [error, setError] = useState<string | null>(null)
@@ -32,28 +31,6 @@ export function NicknameDialog({
     }
   }
 
-  useEffect(() => {
-    const dialog = dialogRef.current
-    if (!dialog) {
-      return
-    }
-    if (open) {
-      if (!dialog.open) {
-        if (typeof dialog.showModal === 'function') {
-          dialog.showModal()
-        } else {
-          dialog.setAttribute('open', '')
-        }
-      }
-    } else if (dialog.open) {
-      if (typeof dialog.close === 'function') {
-        dialog.close()
-      } else {
-        dialog.removeAttribute('open')
-      }
-    }
-  }, [open])
-
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     if (saving) {
@@ -63,6 +40,7 @@ export function NicknameDialog({
     setError(null)
     try {
       const saved = await setNickname(value)
+      toast.success(`Nickname saved: ${saved}`)
       onSaved(saved)
     } catch {
       setError(NICKNAME_ERROR_MESSAGE)
@@ -71,73 +49,70 @@ export function NicknameDialog({
     }
   }
 
-  function handleCancel(event: React.SyntheticEvent<HTMLDialogElement>) {
-    if (!onCancel) {
-      event.preventDefault()
-      return
+  function handleOpenChange(nextOpen: boolean) {
+    if (!nextOpen && onCancel) {
+      onCancel()
     }
-    event.preventDefault()
-    onCancel()
   }
 
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby={titleId}
-      onCancel={handleCancel}
-      className="m-auto w-[min(92vw,26rem)] rounded-xl border border-border bg-surface-raised p-6 text-text shadow-lg backdrop:bg-black/50"
-    >
-      <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1">
-          <h2 id={titleId} className="text-xl font-bold tracking-tight text-text">
-            Pick a nickname
-          </h2>
-          <p id={helperId} className="text-sm text-text-muted">
-            Stored only on this device. No sign-up.
-          </p>
-        </div>
+    <Dialog.Root open={open} onOpenChange={handleOpenChange} disablePointerDismissal={!onCancel}>
+      <Dialog.Portal>
+        <Dialog.Backdrop className="fixed inset-0 z-40 bg-black/55" />
+        <Dialog.Popup className="fixed top-1/2 left-1/2 z-50 w-[min(92vw,26rem)] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-border bg-surface-raised p-6 text-text shadow-lg">
+          <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
+            <div className="flex flex-col gap-1">
+              <Dialog.Title className="font-display text-2xl font-bold tracking-tight text-text">
+                Pick a nickname
+              </Dialog.Title>
+              <Dialog.Description className="text-sm text-text-muted">
+                Stored only on this device. No sign-up.
+              </Dialog.Description>
+            </div>
 
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor={inputId} className="text-sm font-medium text-text">
-            Nickname
-          </label>
-          <input
-            id={inputId}
-            type="text"
-            value={value}
-            onChange={(event) => setValue(event.target.value)}
-            maxLength={MAX_NICKNAME_LENGTH + 5}
-            autoComplete="nickname"
-            aria-invalid={error ? true : undefined}
-            aria-describedby={error ? `${helperId} ${errorId}` : helperId}
-            className="min-h-11 rounded-md border border-border bg-surface px-3 text-base text-text"
-          />
-          {error ? (
-            <p id={errorId} role="alert" className="text-sm font-medium text-danger">
-              {error}
-            </p>
-          ) : null}
-        </div>
+            <div className="flex flex-col gap-1.5">
+              <label htmlFor={inputId} className="text-sm font-medium text-text">
+                Nickname
+              </label>
+              <input
+                id={inputId}
+                type="text"
+                value={value}
+                onChange={(event) => setValue(event.target.value)}
+                maxLength={MAX_NICKNAME_LENGTH + 5}
+                autoComplete="nickname"
+                aria-invalid={error ? true : undefined}
+                aria-errormessage={error ? errorId : undefined}
+                className="min-h-11 rounded-lg border border-border-strong bg-surface px-3 text-base text-text"
+              />
+              {error ? (
+                <p id={errorId} role="alert" className="text-sm font-medium text-danger">
+                  {error}
+                </p>
+              ) : null}
+            </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
-          {onCancel ? (
-            <button
-              type="button"
-              onClick={onCancel}
-              className="inline-flex min-h-11 items-center justify-center rounded-md border border-border bg-surface px-4 text-sm font-medium text-text transition-colors duration-150 hover:bg-surface-raised"
-            >
-              Cancel
-            </button>
-          ) : null}
-          <button
-            type="submit"
-            disabled={saving}
-            className="inline-flex min-h-11 items-center justify-center rounded-md bg-accent px-5 text-sm font-semibold text-accent-text transition-opacity duration-150 hover:opacity-90 disabled:opacity-60"
-          >
-            Save nickname
-          </button>
-        </div>
-      </form>
-    </dialog>
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+              {onCancel ? (
+                <button
+                  type="button"
+                  onClick={onCancel}
+                  className="inline-flex min-h-11 items-center justify-center rounded-lg border border-border bg-surface px-4 text-sm font-medium text-text transition-colors duration-150 hover:bg-surface-sunken"
+                >
+                  Cancel
+                </button>
+              ) : null}
+              <button
+                type="submit"
+                disabled={saving}
+                className="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-5 text-sm font-semibold text-accent-text transition-opacity duration-150 hover:opacity-90 disabled:opacity-60"
+              >
+                Save nickname
+              </button>
+            </div>
+          </form>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   )
 }
