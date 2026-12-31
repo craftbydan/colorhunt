@@ -56,7 +56,7 @@ test('uploads a 4-quadrant image, picks a spot, and shows the matching colour', 
   await expect(page.getByText('#FF0000', { exact: true })).toBeVisible()
 
   await page.getByRole('button', { name: /use this colour/i }).click()
-  await expect(page.getByText(/Found:/)).toBeVisible()
+  await expect(page.getByTestId('results-found-swatch')).toContainText('Found')
   await expect(page.getByText('#FF0000', { exact: true })).toBeVisible()
 })
 

@@ -46,6 +46,26 @@ Open http://localhost:4173/colorhunt/.
 
 Camera access requires HTTPS or `localhost`.
 
+## Scoring
+
+Found colours are compared against the target using the CIEDE2000 colour difference (`ΔE`) and converted into a 0–100 closeness score:
+
+```
+score = round(100 × exp(-ΔE / 25))
+```
+
+Reference points: `ΔE 0` → `100`, `ΔE 2` (barely noticeable) → `92`, `ΔE 10` → `67`, `ΔE 25` → `37`, `ΔE 50` → `14`.
+
+Verdicts:
+
+- **95–100**: Perfect match
+- **85–94**: Very close
+- **65–84**: Close
+- **40–64**: Not quite
+- **0–39**: Way off
+
+Each solo round allows up to 3 attempts (with an optional 30 s or 60 s timer) and saves the best attempt to local IndexedDB history.
+
 ## Photos and privacy
 
 When you take or upload a photo, it is drawn onto an in-browser `<canvas>` (scaled so the longest side is at most 1600px) and sampled directly on your device using a 9×9 pixel average around the reticle. Photos are never uploaded anywhere and are not stored in `localStorage` or IndexedDB during capture. If your browser blocks camera access or does not support it, you can always use **Upload a photo** instead.

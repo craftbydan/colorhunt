@@ -14,8 +14,8 @@
 | 9 | Pivot to the game shell, routes and nickname | done | — | Game shell routes, Dexie v2 `settings`, local nickname dialog, removed v1 palette-only files (listed below); 56/56 E2E pass |
 | 10 | Target colours, names, seeded randomness and the daily colour | done | — | `color-name-list@14.90.0`, 63 curated targets, seeded RNG, UTC daily target, Solo & Daily UI; 95.58% lines, 56/56 E2E |
 | 11 | Camera capture, reticle sampling and fallbacks | done | — | `sampleRegion`, camera helpers, `PhotoCapture`, `ReticlePicker`, Solo flow, `capture.spec.ts`; 92.75% lines, 64/64 E2E |
-| 12 | Scoring, attempts and the results screen | in_progress | — | |
-| 13 | Design refresh with curated libraries and motion | pending | | |
+| 12 | Scoring, attempts and the results screen | done | — | Scoring curve, Dexie v3 `rounds`, `ResultsPanel`, Solo 3-attempt rounds + timer, `solo.spec.ts`; 92.39% lines, 68/68 E2E |
+| 13 | Design refresh with curated libraries and motion | in_progress | — | |
 | 14 | Friends rooms with Trystero | pending | | |
 | 15 | Global daily room and streaks | pending | | |
 | 16 | History, personal bests and shareable result card | pending | | |

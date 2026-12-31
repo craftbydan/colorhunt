@@ -91,7 +91,7 @@ describe('Dexie v1 to v2 migration', () => {
     const v2 = createDb(migrationDbName)
     try {
       await v2.open()
-      expect(v2.verno).toBe(2)
+      expect(v2.verno).toBeGreaterThanOrEqual(2)
       expect(await v2.customPalettes.toArray()).toEqual([samplePalette])
       expect(await v2.favorites.toArray()).toEqual([sampleFavorite])
       expect(await v2.settings.toArray()).toEqual([])
