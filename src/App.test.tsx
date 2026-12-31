@@ -20,35 +20,36 @@ describe('App navigation', () => {
     await setNickname('Dan')
   })
 
-  it('navigates between primary routes and tracks aria-current', async () => {
+  it('navigates between primary routes through the menu drawer and tracks aria-current', async () => {
     const user = userEvent.setup()
     renderAt('/')
 
-    expect(await screen.findByRole('heading', { name: 'colorhunt' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Play solo/ })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Daily colour/ })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Play with friends/ })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'HEXHUNTER' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Play solo' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Daily colour' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Play with friends/i })).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Open menu' }))
     expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
-
-    const nav = screen.getByRole('navigation', { name: 'Primary' })
-
-    await user.click(nav.querySelector('a[href="/solo"]')!)
+    await user.click(screen.getByRole('link', { name: 'Solo' }))
     expect(await screen.findByText('Solo target')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'New colour' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Solo' })).toHaveAttribute('aria-current', 'page')
 
-    await user.click(nav.querySelector('a[href="/daily"]')!)
+    await user.click(screen.getByRole('button', { name: 'Open menu' }))
+    expect(screen.getByRole('link', { name: 'Solo' })).toHaveAttribute('aria-current', 'page')
+    await user.click(screen.getByRole('link', { name: 'Daily' }))
     expect(await screen.findByText(/Daily colour · \d{4}-\d{2}-\d{2} UTC/)).toBeInTheDocument()
     expect(screen.getByText(/Next colour in \d{2}:\d{2}:\d{2}/)).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Open menu' }))
     expect(screen.getByRole('link', { name: 'Daily' })).toHaveAttribute('aria-current', 'page')
-
-    await user.click(nav.querySelector('a[href="/friends"]')!)
+    await user.click(screen.getByRole('link', { name: 'Friends' }))
     expect(await screen.findByRole('heading', { name: 'Play with friends' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Friends' })).toHaveAttribute('aria-current', 'page')
 
-    await user.click(nav.querySelector('a[href="/history"]')!)
+    await user.click(screen.getByRole('button', { name: 'Open menu' }))
+    expect(screen.getByRole('link', { name: 'Friends' })).toHaveAttribute('aria-current', 'page')
+    await user.click(screen.getByRole('link', { name: 'History' }))
     expect(await screen.findByRole('heading', { name: 'History' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'History' })).toHaveAttribute('aria-current', 'page')
   })
 
   it('renders RoomPage with the room code from params', async () => {
@@ -71,7 +72,7 @@ describe('App navigation', () => {
     expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
     await user.click(screen.getByRole('link', { name: 'Back to home' }))
 
-    expect(await screen.findByRole('heading', { name: 'colorhunt' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'HEXHUNTER' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/')
   })
 

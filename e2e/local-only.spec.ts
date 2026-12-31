@@ -26,12 +26,7 @@ test.describe('local-only and offline behaviour', () => {
     })
 
     await page.goto('./')
-    const dialog = page.getByRole('dialog', { name: 'Pick a nickname' })
-    await expect(dialog).toBeVisible()
-    await dialog.getByLabel('Nickname').fill('Local')
-    await dialog.getByRole('button', { name: 'Save nickname' }).click()
-    await expect(dialog).toBeHidden()
-    await expect(page.getByText('Playing as Local')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'HEXHUNTER' })).toBeVisible()
 
     for (const [path, marker] of [
       ['solo', 'Solo target'],
@@ -48,10 +43,11 @@ test.describe('local-only and offline behaviour', () => {
     expect(externalUrls).toEqual([])
 
     await page.goto('./')
-    await expect(page.getByText('Playing as Local')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'HEXHUNTER' })).toBeVisible()
 
     await context.setOffline(true)
 
+    await page.getByRole('button', { name: 'Open menu' }).click()
     await page
       .getByRole('navigation', { name: 'Primary' })
       .getByRole('link', { name: 'Daily' })
@@ -59,11 +55,12 @@ test.describe('local-only and offline behaviour', () => {
     await expect(page).toHaveURL(/\/daily$/)
     await expect(page.getByText(/Daily colour · \d{4}-\d{2}-\d{2} UTC/)).toBeVisible()
 
+    await page.getByRole('button', { name: 'Open menu' }).click()
     await page
       .getByRole('navigation', { name: 'Primary' })
       .getByRole('link', { name: 'Home' })
       .click()
-    await expect(page.getByText('Playing as Local')).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'HEXHUNTER' })).toBeVisible()
 
     await context.setOffline(false)
   })

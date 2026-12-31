@@ -7,15 +7,15 @@
 
 :root {
   color-scheme: light;
-  --surface: #f5f4f0;
+  --surface: #f8f6f1;
   --surface-raised: #ffffff;
-  --surface-sunken: #ebe9e2;
+  --surface-sunken: #eeebe3;
   --text: #171614;
-  --text-muted: #524f49;
-  --border: #d4d0c7;
-  --border-strong: #b7b2a6;
-  --accent: #0f766e;
-  --accent-text: #ffffff;
+  --text-muted: #55524c;
+  --border: #d8d3c9;
+  --border-strong: #b8b2a6;
+  --accent: #171614;
+  --accent-text: #f8f6f1;
   --danger: #b91c1c;
   --danger-bg: #fef2f2;
   --danger-border: #fca5a5;
@@ -32,8 +32,8 @@
   --text-muted: #b8b3a8;
   --border: #2f2d28;
   --border-strong: #46433b;
-  --accent: #2dd4bf;
-  --accent-text: #0a1715;
+  --accent: #f5f4f0;
+  --accent-text: #11110f;
   --danger: #fca5a5;
   --danger-bg: #2a1414;
   --danger-border: #7f1d1d;

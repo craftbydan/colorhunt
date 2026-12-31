@@ -1,100 +1,103 @@
-import { useLiveQuery } from 'dexie-react-hooks'
-import { CalendarDots, ClockCounterClockwise, Palette, Users } from '@phosphor-icons/react'
+import { Globe, Person, UsersThree } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { NicknameDialog } from '../components/NicknameDialog'
-import { getNickname } from '../db/settings-repo'
+import { COLOR_PAIRS } from '../data/color-pairs'
+
+const DEFAULT_PAIR = {
+  bg: '#82241F',
+  bgName: 'Vandyke Red',
+  fg: '#B5DECC',
+  fgName: 'Turquoise Green',
+} as const
 
 export function HomePage() {
-  const nickname = useLiveQuery(async () => (await getNickname()) ?? null, [])
-  const [editing, setEditing] = useState(false)
+  const [pairIndex, setPairIndex] = useState(0)
+  const pair = COLOR_PAIRS[pairIndex] ?? COLOR_PAIRS[0] ?? DEFAULT_PAIR
 
-  const needsInitialNickname = nickname === null
-  const dialogOpen = needsInitialNickname || editing
+  function cyclePair() {
+    setPairIndex((prev) => (prev + 1) % COLOR_PAIRS.length)
+  }
 
   return (
-    <section className="mx-auto flex max-w-2xl flex-col gap-8 py-4 md:py-10">
-      <div className="flex flex-col gap-3">
-        <h1 className="font-display text-5xl font-bold tracking-tight text-text md:text-6xl">
-          colorhunt
+    <section className="flex w-full flex-col items-center justify-center gap-4">
+      <div
+        data-testid="home-poster-card"
+        style={{
+          backgroundColor: pair.bg,
+          borderColor: pair.fg,
+          color: pair.fg,
+        }}
+        className="relative flex aspect-[9/16] max-h-[76dvh] w-full max-w-[390px] flex-col justify-between rounded-[18px] border-2 p-6 transition-colors duration-200"
+      >
+        <div className="flex justify-end">
+          <span className="font-mono text-[11px] font-semibold tracking-[0.12em] uppercase">
+            CRAFTBYDAN
+          </span>
+        </div>
+
+        <h1 className="font-display text-left text-[clamp(2.5rem,10.5vw,3.35rem)] leading-none font-extrabold tracking-[-0.04em] uppercase">
+          HEXHUNTER
         </h1>
-        <p className="max-w-xl text-base text-text-muted md:text-lg">
-          Find something nearby that matches the colour. Photograph it. See how close you got.
-        </p>
-      </div>
 
-      <div className="grid gap-3">
-        <Link
-          to="/solo"
-          className="flex min-h-24 items-center gap-4 rounded-2xl border border-border-strong bg-surface-raised p-5 text-text transition-colors duration-150 hover:border-accent"
-        >
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-text">
-            <Palette className="h-6 w-6" weight="bold" aria-hidden="true" />
-          </span>
-          <span className="flex flex-col gap-0.5">
-            <span className="font-display text-xl font-bold tracking-tight">Play solo</span>
-            <span className="text-sm text-text-muted">Hunt random colours at your own pace.</span>
-          </span>
-        </Link>
-
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="flex items-center gap-3">
           <Link
-            to="/daily"
-            className="flex min-h-20 items-center gap-4 rounded-2xl border border-border bg-surface-raised p-5 text-text transition-colors duration-150 hover:border-accent"
+            to="/solo"
+            aria-label="Play solo"
+            title="Play solo"
+            style={{ borderColor: pair.fg, color: pair.fg }}
+            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[1.5px] transition-opacity duration-150 hover:opacity-80"
           >
-            <CalendarDots className="h-6 w-6 shrink-0 text-text" weight="bold" aria-hidden="true" />
-            <span className="flex flex-col gap-0.5">
-              <span className="font-display text-lg font-bold tracking-tight">Daily colour</span>
-              <span className="text-sm text-text-muted">One shared colour worldwide.</span>
-            </span>
+            <Person className="h-5 w-5" weight="regular" aria-hidden="true" />
           </Link>
 
           <Link
             to="/friends"
-            className="flex min-h-20 items-center gap-4 rounded-2xl border border-border bg-surface-raised p-5 text-text transition-colors duration-150 hover:border-accent"
+            title="Play with friends"
+            style={{ borderColor: pair.fg, color: pair.fg }}
+            className="inline-flex h-12 flex-1 items-center justify-center gap-2 rounded-full border-[1.5px] px-4 text-xs font-bold tracking-[0.08em] uppercase transition-opacity duration-150 hover:opacity-80"
           >
-            <Users className="h-6 w-6 shrink-0 text-text" weight="bold" aria-hidden="true" />
-            <span className="flex flex-col gap-0.5">
-              <span className="font-display text-lg font-bold tracking-tight">
-                Play with friends
-              </span>
-              <span className="text-sm text-text-muted">Share a room code and race.</span>
-            </span>
+            <UsersThree className="h-4 w-4" weight="regular" aria-hidden="true" />
+            <span>CODE</span>
+            <span className="sr-only"> — Play with friends</span>
+          </Link>
+
+          <Link
+            to="/daily"
+            aria-label="Daily colour"
+            title="Daily colour"
+            style={{ borderColor: pair.fg, color: pair.fg }}
+            className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-[1.5px] transition-opacity duration-150 hover:opacity-80"
+          >
+            <Globe className="h-5 w-5" weight="regular" aria-hidden="true" />
           </Link>
         </div>
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-border pt-5">
-        <Link
-          to="/history"
-          className="inline-flex min-h-11 items-center gap-2 rounded-lg px-2 text-sm font-medium text-text-muted transition-colors duration-150 hover:text-text"
-        >
-          <ClockCounterClockwise className="h-4 w-4" weight="bold" aria-hidden="true" />
-          <span>History</span>
-        </Link>
-
-        {typeof nickname === 'string' ? (
-          <div className="flex flex-wrap items-center gap-3">
-            <p className="text-sm text-text-muted">
-              Playing as <strong className="font-semibold text-text">{nickname}</strong>
-            </p>
-            <button
-              type="button"
-              onClick={() => setEditing(true)}
-              className="inline-flex min-h-11 items-center rounded-lg border border-border-strong bg-surface-raised px-3.5 text-sm font-medium text-text transition-colors duration-150 hover:border-accent"
-            >
-              Change nickname
-            </button>
-          </div>
-        ) : null}
-      </div>
-
-      <NicknameDialog
-        open={dialogOpen}
-        initialValue={typeof nickname === 'string' ? nickname : ''}
-        onSaved={() => setEditing(false)}
-        onCancel={typeof nickname === 'string' ? () => setEditing(false) : undefined}
-      />
+      <button
+        type="button"
+        onClick={cyclePair}
+        className="flex flex-col items-center gap-1 rounded-lg px-3 py-1.5 text-center transition-opacity duration-150 hover:opacity-75"
+      >
+        <span className="sr-only">Change poster colours: </span>
+        <span className="inline-flex items-center gap-2">
+          <span className="inline-flex items-center gap-0.5" aria-hidden="true">
+            <span
+              className="h-3.5 w-3.5 rounded-[2px] border border-border-strong"
+              style={{ backgroundColor: pair.bg }}
+            />
+            <span
+              className="h-3.5 w-3.5 rounded-[2px] border border-border-strong"
+              style={{ backgroundColor: pair.fg }}
+            />
+          </span>
+          <span className="text-[11px] font-bold tracking-[0.06em] text-text uppercase">
+            {pair.bgName} / {pair.fgName}
+          </span>
+        </span>
+        <span className="font-mono text-[11px] font-medium tracking-[0.04em] text-text-muted">
+          {pair.bg} / {pair.fg}
+        </span>
+      </button>
     </section>
   )
 }

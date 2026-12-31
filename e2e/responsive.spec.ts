@@ -15,31 +15,32 @@ test.describe('responsive layout and theme', () => {
     })
   }
 
-  test('primary nav sits at bottom on 390px and top on 1440px', async ({ page }, testInfo) => {
-    await page.goto('solo')
+  test('menu button sits at top-right and opens drawer with all 5 primary links', async ({
+    page,
+  }) => {
+    await page.goto('./')
+    const menuBtn = page.getByRole('button', { name: 'Open menu' })
+    await expect(menuBtn).toBeVisible()
+    const box = await menuBtn.boundingBox()
+    expect(box).not.toBeNull()
+    if (box) {
+      expect(box.y).toBeLessThan(100)
+      expect(box.width).toBeGreaterThanOrEqual(44)
+      expect(box.height).toBeGreaterThanOrEqual(44)
+    }
+
+    await menuBtn.click()
     const nav = page.getByRole('navigation', { name: 'Primary' })
     await expect(nav).toBeVisible()
-
-    const box = await nav.boundingBox()
-    const viewport = page.viewportSize()
-    expect(box).not.toBeNull()
-    expect(viewport).not.toBeNull()
-    if (!box || !viewport) {
-      return
-    }
-
-    if (testInfo.project.name === 'mobile-390') {
-      expect(Math.abs(box.y + box.height - viewport.height)).toBeLessThanOrEqual(1)
-    } else {
-      expect(box.y).toBeLessThan(100)
-    }
+    await expect(nav.locator('a')).toHaveCount(5)
   })
 
-  test('nav touch targets are at least 44x44 at 390px', async ({ page }, testInfo) => {
+  test('menu nav touch targets are at least 44x44 at 390px', async ({ page }, testInfo) => {
     if (testInfo.project.name !== 'mobile-390') {
       return
     }
-    await page.goto('solo')
+    await page.goto('./')
+    await page.getByRole('button', { name: 'Open menu' }).click()
     const nav = page.getByRole('navigation', { name: 'Primary' })
     await expect(nav).toBeVisible()
 
@@ -67,13 +68,7 @@ test.describe('responsive layout and theme', () => {
 
   test('keyboard focus on mode link shows outline >= 2px', async ({ page }) => {
     await page.goto('./')
-    const dialog = page.getByRole('dialog', { name: 'Pick a nickname' })
-    await expect(dialog).toBeVisible()
-    await dialog.getByLabel('Nickname').fill('Dan')
-    await dialog.getByRole('button', { name: 'Save nickname' }).click()
-    await expect(dialog).toBeHidden()
-
-    const soloLink = page.getByRole('link', { name: /Play solo/ })
+    const soloLink = page.getByRole('link', { name: 'Play solo' })
     await expect(soloLink).toBeVisible()
 
     let focused = false

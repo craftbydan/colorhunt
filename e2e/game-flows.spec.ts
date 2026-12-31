@@ -175,6 +175,7 @@ test.describe('hardening game flows', () => {
     await page.getByRole('button', { name: /finish round/i }).click()
     await expect(page.getByRole('button', { name: /share result/i })).toBeVisible()
 
+    await page.getByRole('button', { name: 'Open menu' }).click()
     await page
       .getByRole('navigation', { name: 'Primary' })
       .getByRole('link', { name: 'History' })

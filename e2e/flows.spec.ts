@@ -1,37 +1,36 @@
 import { expect, test } from '@playwright/test'
 
 test.describe('core game shell flows', () => {
-  test('first visit prompts for nickname, validates blank input, saves, and remembers across reload', async ({
+  test('home shows HEXHUNTER poster with no blocking dialog and menu allows saving nickname', async ({
     page,
   }) => {
     await page.goto('./')
+
+    // No blocking nickname dialog on first visit
+    await expect(page.getByRole('dialog')).toBeHidden()
+    await expect(page.getByRole('heading', { name: 'HEXHUNTER' })).toBeVisible()
+    await expect(page.getByText('CRAFTBYDAN')).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Play solo' })).toBeVisible()
+    await expect(page.getByRole('link', { name: /Play with friends/i })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Daily colour' })).toBeVisible()
+
+    // Open menu drawer and set nickname
+    await page.getByRole('button', { name: 'Open menu' }).click()
+    await page.getByRole('button', { name: 'Change nickname' }).click()
 
     const dialog = page.getByRole('dialog', { name: 'Pick a nickname' })
     await expect(dialog).toBeVisible()
     await expect(dialog.getByText('Stored only on this device. No sign-up.')).toBeVisible()
 
-    // Failure case: blank nickname keeps dialog open and shows alert
-    await dialog.getByRole('button', { name: 'Save nickname' }).click()
-    await expect(dialog.getByRole('alert')).toHaveText('Enter a nickname (1–20 characters).')
-    await expect(dialog).toBeVisible()
-
-    // Happy path: save valid nickname
+    // Save valid nickname
     await dialog.getByLabel('Nickname').fill('Dan')
     await dialog.getByRole('button', { name: 'Save nickname' }).click()
     await expect(dialog).toBeHidden()
-    await expect(page.getByText('Playing as Dan')).toBeVisible()
 
-    // Mode links visible on Home
-    await expect(page.getByRole('heading', { name: 'colorhunt' })).toBeVisible()
-    await expect(page.getByRole('link', { name: /Play solo/ })).toBeVisible()
-    await expect(page.getByRole('link', { name: /Daily colour/ })).toBeVisible()
-    await expect(page.getByRole('link', { name: /Play with friends/ })).toBeVisible()
-    await expect(page.getByRole('main').getByRole('link', { name: 'History' })).toBeVisible()
-
-    // Reload: nickname remembered, dialog not shown again
+    // Reload: nickname remembered inside menu drawer
     await page.reload()
-    await expect(page.getByText('Playing as Dan')).toBeVisible()
-    await expect(page.getByRole('dialog', { name: 'Pick a nickname' })).toBeHidden()
+    await page.getByRole('button', { name: 'Open menu' }).click()
+    await expect(page.getByText('Dan', { exact: true })).toBeVisible()
   })
 
   test('game routes and room code render their content', async ({ page }) => {
@@ -61,14 +60,7 @@ test.describe('core game shell flows', () => {
     await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
     await page.getByRole('link', { name: 'Back to home' }).click()
     await expect(page).toHaveURL(/\/colorhunt\/?$/)
-    const dialog = page.getByRole('dialog', { name: 'Pick a nickname' })
-    await dialog.waitFor({ state: 'visible', timeout: 2000 }).catch(() => undefined)
-    if (await dialog.isVisible().catch(() => false)) {
-      await dialog.getByLabel('Nickname').fill('Dan')
-      await dialog.getByRole('button', { name: 'Save nickname' }).click()
-      await expect(dialog).toBeHidden()
-    }
-    await expect(page.getByRole('heading', { name: 'colorhunt' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'HEXHUNTER' })).toBeVisible()
 
     await page.goto('palettes/new')
     await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()

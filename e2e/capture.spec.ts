@@ -134,7 +134,8 @@ test('navigating away stops active camera tracks', async ({ page }) => {
     )
     .toBeGreaterThan(0)
 
-  await page.getByRole('link', { name: /home/i }).click()
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  await page.getByRole('link', { name: 'Home' }).click()
 
   await expect
     .poll(() =>
