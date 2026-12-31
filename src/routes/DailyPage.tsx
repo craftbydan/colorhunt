@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import { PhotoCapture, type CapturedPhoto } from '../components/PhotoCapture'
 import { ResultsPanel } from '../components/ResultsPanel'
 import { ReticlePicker, type PickedColor } from '../components/ReticlePicker'
+import { ShareResultButton } from '../components/ShareResultButton'
 import { type RoundRecord } from '../db/db'
 import { getDailyRound, listDailyKeys, saveRound } from '../db/rounds-repo'
 import { getNickname } from '../db/settings-repo'
@@ -438,7 +439,22 @@ export function DailyPage() {
             </motion.div>
           </div>
 
-          <p className="text-center text-sm font-medium text-text-muted">Come back tomorrow</p>
+          <div className="flex flex-col items-center gap-3">
+            <ShareResultButton
+              data={{
+                targetHex: todayRound.targetHex,
+                targetName: todayRound.targetName,
+                foundHex: todayRound.foundHex,
+                foundName: todayRound.foundName,
+                score: todayRound.score,
+                verdict: todayRound.verdict,
+                mode: 'daily',
+                playedAt: todayRound.playedAt,
+                nickname,
+              }}
+            />
+            <p className="text-center text-sm font-medium text-text-muted">Come back tomorrow</p>
+          </div>
         </div>
       ) : (
         <>
@@ -494,6 +510,8 @@ export function DailyPage() {
               maxAttempts={MAX_ATTEMPTS}
               bestScore={best?.score ?? latestAttempt.score}
               isRoundOver={false}
+              mode="daily"
+              nickname={nickname}
               onTryAgain={handleTryAgain}
               onFinishRound={handleFinishRound}
             />

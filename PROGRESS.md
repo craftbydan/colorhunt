@@ -18,8 +18,8 @@
 | 13 | Design refresh with curated libraries and motion | done | — | All 9 curated libraries installed at exact pinned versions, zero lucide/dialog, `docs/design/` screenshots, 92.33% lines, 78/78 E2E |
 | 14 | Friends rooms with Trystero | done | — | `trystero@0.27.1`, `qrcode.react@4.2.0`, transport abstraction, host-authoritative session, live scoreboard, 30 unit files / 158 tests, 82/82 E2E |
 | 15 | Global daily room and streaks | done | — | Daily once-per-UTC-day play, streaks, honest live-only board, 32 unit files / 175 tests, 88/88 E2E |
-| 16 | History, personal bests and shareable result card | in_progress | — | |
-| 17 | Installable PWA and offline play for solo and daily | pending | | |
+| 16 | History, personal bests and shareable result card | done | — | History with Base UI Tabs/AlertDialog, React Aria ColorSwatch, 1080×1350 canvas result card, Web Share/download, 36 unit files / 190 tests, 90/90 E2E |
+| 17 | Installable PWA and offline play for solo and daily | in_progress | — | |
 | 18 | Final testing, hardening, screenshot and README | pending | | |
 
 ## What exists now

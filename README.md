@@ -23,7 +23,7 @@ Camera capture, scoring, rooms, and history are being added across the v2 prompt
 - `/daily` — Daily colour and live-only board
 - `/friends` — Play with friends
 - `/r/:code` — Room screen
-- `/history` — History (coming soon)
+- `/history` — History, personal bests, streaks, and shareable result cards
 
 ## Run locally
 
@@ -90,6 +90,15 @@ Play together in real time with no backend or accounts:
 **Privacy:** By default, only your nickname, score, and the hex colour you picked are sent to other players. Photos stay on your device. An optional **Share a small photo thumbnail** switch is off by default; when turned on, only a small JPEG thumbnail (≤ 8 KB) of the sampled spot is shared.
 
 **Connection note:** Friends rooms connect directly between browsers over WebRTC (discovered via Trystero public Nostr relays). Some restrictive corporate, school, or mobile networks block peer-to-peer WebRTC connections. If players cannot connect, try switching networks (for example mobile data or another Wi-Fi network) and press **Retry**.
+
+## History and sharing
+
+Every finished Solo, Daily colour, and Friends round is stored locally in IndexedDB on your device.
+
+- Open **History** (`/history`) to view your personal best (overall, solo, and daily), current and longest daily streaks, and past rounds newest first.
+- Filter rounds by **All**, **Solo**, **Daily**, or **Friends**.
+- Select **Share** on any round (or **Share result** after finishing a round) to generate a `1080×1350` PNG result card on a local `<canvas>`. On browsers that support the Web Share API with files (such as iOS Safari), the share sheet opens; otherwise the PNG downloads straight to your device. Nothing is uploaded anywhere.
+- Use **Delete history** to clear all saved rounds after confirmation.
 
 ## Testing
 

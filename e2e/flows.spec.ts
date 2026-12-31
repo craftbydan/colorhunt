@@ -53,7 +53,7 @@ test.describe('core game shell flows', () => {
 
     await page.goto('history')
     await expect(page.getByRole('heading', { name: 'History' })).toBeVisible()
-    await expect(page.getByText('Coming soon.')).toBeVisible()
+    await expect(page.getByText('No rounds yet. Play a round to see it here.')).toBeVisible()
   })
 
   test('removed palette routes and unknown routes render Page not found', async ({ page }) => {

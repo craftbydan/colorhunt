@@ -660,6 +660,8 @@ export function RoomPage() {
               maxAttempts={MAX_ATTEMPTS}
               bestScore={best?.score ?? latestAttempt.score}
               isRoundOver={attempts.length >= MAX_ATTEMPTS}
+              mode="friends"
+              nickname={resolvedNickname}
               onTryAgain={
                 attempts.length < MAX_ATTEMPTS ? () => setRoundStep('capture') : undefined
               }

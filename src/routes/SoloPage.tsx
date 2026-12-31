@@ -1,4 +1,5 @@
 import { ArrowsClockwise, Camera } from '@phosphor-icons/react'
+import { useLiveQuery } from 'dexie-react-hooks'
 import { motion, useReducedMotion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
@@ -7,6 +8,7 @@ import { ResultsPanel } from '../components/ResultsPanel'
 import { ReticlePicker, type PickedColor } from '../components/ReticlePicker'
 import { type RoundRecord } from '../db/db'
 import { saveRound } from '../db/rounds-repo'
+import { getNickname } from '../db/settings-repo'
 import { readableTextOn } from '../lib/color'
 import type { Hex } from '../lib/hex'
 import { getTargetRevealTransition } from '../lib/motion'
@@ -43,6 +45,7 @@ export function SoloPage() {
   const [roundActive, setRoundActive] = useState(false)
   const [roundEndReason, setRoundEndReason] = useState<RoundEndReason | undefined>(undefined)
 
+  const nickname = useLiveQuery(() => getNickname(), [])
   const savedRef = useRef(false)
   const attemptsRef = useRef<AttemptResult[]>(attempts)
   const remainingRef = useRef<number>(0)
@@ -337,6 +340,8 @@ export function SoloPage() {
           bestScore={summaryAttempt.score}
           isRoundOver={true}
           roundEndedReason={roundEndReason}
+          mode="solo"
+          nickname={nickname}
           onNewRound={handleNewRound}
         />
       ) : null}

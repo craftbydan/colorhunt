@@ -157,3 +157,7 @@ export async function listDailyKeys(database: ColorHuntDB = db): Promise<string[
   }
   return [...keys].sort()
 }
+
+export async function deleteAllRounds(database: ColorHuntDB = db): Promise<void> {
+  await database.rounds.clear()
+}

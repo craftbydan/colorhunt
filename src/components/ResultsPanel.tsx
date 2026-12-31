@@ -3,10 +3,12 @@ import { ArrowsClockwise, Camera, CheckCircle } from '@phosphor-icons/react'
 import { motion, useReducedMotion } from 'motion/react'
 import { useEffect, useState } from 'react'
 import { ColorSwatch } from 'react-aria-components'
+import type { RoundMode } from '../db/db'
 import { readableTextOn } from '../lib/color'
 import type { Hex } from '../lib/hex'
 import { getNumberFlowTiming, getSwatchSlideTransition } from '../lib/motion'
 import type { Verdict } from '../lib/scoring'
+import { ShareResultButton } from './ShareResultButton'
 
 export interface ResultsPanelProps {
   targetHex: Hex
@@ -22,6 +24,9 @@ export interface ResultsPanelProps {
   bestScore: number
   isRoundOver: boolean
   roundEndedReason?: 'time-up' | 'finished' | 'max-attempts'
+  mode?: RoundMode
+  nickname?: string
+  playedAt?: number
   onTryAgain?: () => void
   onFinishRound?: () => void
   onSeeResult?: () => void
@@ -42,6 +47,9 @@ export function ResultsPanel({
   bestScore,
   isRoundOver,
   roundEndedReason,
+  mode = 'solo',
+  nickname,
+  playedAt,
   onTryAgain,
   onFinishRound,
   onSeeResult,
@@ -49,6 +57,7 @@ export function ResultsPanel({
 }: ResultsPanelProps) {
   const prefersReducedMotion = useReducedMotion() ?? false
   const [animatedScore, setAnimatedScore] = useState(0)
+  const [defaultPlayedAt] = useState(() => Date.now())
 
   useEffect(() => {
     if (prefersReducedMotion) {
@@ -210,14 +219,31 @@ export function ResultsPanel({
         ) : null}
 
         {isRoundOver ? (
-          <button
-            type="button"
-            onClick={onNewRound}
-            className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-text transition-opacity duration-150 hover:opacity-90"
-          >
-            <ArrowsClockwise className="h-4 w-4" weight="bold" aria-hidden="true" />
-            New round
-          </button>
+          <>
+            <ShareResultButton
+              data={{
+                targetHex,
+                targetName,
+                foundHex,
+                foundName,
+                score,
+                verdict,
+                mode,
+                playedAt: playedAt ?? defaultPlayedAt,
+                nickname,
+              }}
+            />
+            {onNewRound ? (
+              <button
+                type="button"
+                onClick={onNewRound}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-lg bg-accent px-5 py-2.5 text-sm font-semibold text-accent-text transition-opacity duration-150 hover:opacity-90"
+              >
+                <ArrowsClockwise className="h-4 w-4" weight="bold" aria-hidden="true" />
+                New round
+              </button>
+            ) : null}
+          </>
         ) : null}
       </div>
     </div>
