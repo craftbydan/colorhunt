@@ -1,9 +1,10 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter, RouterProvider } from 'react-router'
-import { beforeEach, describe, expect, it } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { routes } from '../App'
 import { resetDb } from '../db/db'
+import * as palettesRepo from '../db/palettes-repo'
 import { createCustomPalette, getCustomPalette, listCustomPalettes } from '../db/palettes-repo'
 
 function renderAt(initialEntry: string) {
@@ -151,5 +152,30 @@ describe('EditorPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Fix colour 1 before generating.')
     expect(c1).toHaveValue('#12G')
     expect(c2).toHaveValue(prevC2)
+  })
+
+  it('shows storage error alert and preserves form values when save rejects', async () => {
+    const user = userEvent.setup()
+    vi.spyOn(palettesRepo, 'createCustomPalette').mockRejectedValueOnce(
+      new Error('QuotaExceededError'),
+    )
+    const router = renderAt('/palettes/new')
+
+    const nameInput = screen.getByLabelText('Name')
+    const c1 = screen.getByLabelText('Colour 1 hex')
+    await user.type(nameInput, 'Saved Draft')
+    await user.clear(c1)
+    await user.type(c1, '#123456')
+
+    const saveButton = screen.getByRole('button', { name: 'Save palette' })
+    await user.click(saveButton)
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      "Couldn't save. Browser storage may be full or blocked.",
+    )
+    expect(router.state.location.pathname).toBe('/palettes/new')
+    expect(nameInput).toHaveValue('Saved Draft')
+    expect(c1).toHaveValue('#123456')
+    expect(saveButton).toBeEnabled()
   })
 })

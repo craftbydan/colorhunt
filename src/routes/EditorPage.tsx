@@ -38,6 +38,7 @@ export function EditorPage() {
   const [tags, setTags] = useState<Tag[]>([])
   const [harmonyMode, setHarmonyMode] = useState<HarmonyMode>('analogous')
   const [errors, setErrors] = useState<string[]>([])
+  const [isSaving, setIsSaving] = useState(false)
 
   const loadState: 'loading' | 'ready' | 'not-found' =
     id === undefined
@@ -149,12 +150,19 @@ export function EditorPage() {
     }
 
     setErrors([])
-    if (isEditMode) {
-      await updateCustomPalette(id, parsed.data)
-    } else {
-      await createCustomPalette(parsed.data)
+    setIsSaving(true)
+    try {
+      if (isEditMode) {
+        await updateCustomPalette(id, parsed.data)
+      } else {
+        await createCustomPalette(parsed.data)
+      }
+      void navigate('/library?tab=mine')
+    } catch {
+      setErrors(["Couldn't save. Browser storage may be full or blocked."])
+    } finally {
+      setIsSaving(false)
     }
-    void navigate('/library?tab=mine')
   }
 
   if (loadState === 'loading') {
@@ -332,7 +340,8 @@ export function EditorPage() {
 
         <button
           type="submit"
-          className="min-h-11 rounded-md bg-accent px-5 text-sm font-medium text-accent-text transition-opacity duration-150 hover:opacity-90"
+          disabled={isSaving}
+          className="min-h-11 rounded-md bg-accent px-5 text-sm font-medium text-accent-text transition-opacity duration-150 hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
         >
           Save palette
         </button>

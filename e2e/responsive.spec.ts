@@ -60,7 +60,9 @@ test.describe('responsive layout and theme', () => {
   })
 
   test('touch targets are at least 44x44 at 390px', async ({ page }, testInfo) => {
-    test.skip(testInfo.project.name !== 'mobile-390', 'Touch target check is for 390px viewport')
+    if (testInfo.project.name !== 'mobile-390') {
+      return
+    }
     await page.goto('/')
     const nav = page.getByRole('navigation', { name: 'Primary' })
     await expect(nav).toBeVisible()

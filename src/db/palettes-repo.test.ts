@@ -122,19 +122,22 @@ describe('palettes-repo', () => {
     })
   })
 
-  it('skips malformed rows on read without throwing', async () => {
-    const created = await createCustomPalette(VALID_INPUT, testDb)
+  it('skips malformed rows on read, warns once with row id only, and returns undefined for get', async () => {
+    const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    const first = await createCustomPalette({ ...VALID_INPUT, name: 'Valid One' }, testDb)
+    const second = await createCustomPalette({ ...VALID_INPUT, name: 'Valid Two' }, testDb)
     await testDb.customPalettes.put({
-      id: 'bad-id',
+      id: 'c-bad',
       name: '',
-      colors: ['#111111', '#222222', '#333333', '#444444'],
-      tags: [],
-      createdAt: 999999,
-      updatedAt: 999999,
-    } as CustomPalette)
+      colors: ['x'],
+    } as unknown as CustomPalette)
 
     const list = await listCustomPalettes(testDb)
-    expect(list.map((p) => p.id)).toEqual([created.id])
-    expect(await getCustomPalette('bad-id', testDb)).toBeUndefined()
+    expect(list.map((p) => p.id)).toEqual([second.id, first.id])
+    expect(warnSpy).toHaveBeenCalledTimes(1)
+    expect(warnSpy.mock.calls[0]?.[0]).toContain('c-bad')
+    expect(warnSpy.mock.calls[0]?.[0]).not.toContain('colors')
+
+    expect(await getCustomPalette('c-bad', testDb)).toBeUndefined()
   })
 })

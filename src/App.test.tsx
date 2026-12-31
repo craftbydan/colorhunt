@@ -37,4 +37,15 @@ describe('App navigation', () => {
       'page',
     )
   })
+
+  it('renders NotFoundPage for unknown paths and links back to Browse', async () => {
+    const user = userEvent.setup()
+    const router = renderAt('/nope')
+
+    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
+    await user.click(screen.getByRole('link', { name: 'Browse palettes' }))
+
+    expect(await screen.findByRole('heading', { name: 'Browse palettes' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/')
+  })
 })

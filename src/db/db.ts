@@ -26,3 +26,18 @@ export async function resetDb(database: ColorHuntDB = db): Promise<void> {
     await database.favorites.clear()
   })
 }
+
+export type StorageCheckResult = { ok: true } | { ok: false; reason: string }
+
+export async function checkStorage(database: ColorHuntDB = db): Promise<StorageCheckResult> {
+  try {
+    await database.open()
+    return { ok: true }
+  } catch (error) {
+    const reason =
+      error instanceof Error && error.message.trim().length > 0
+        ? error.message
+        : 'IndexedDB could not be opened.'
+    return { ok: false, reason }
+  }
+}

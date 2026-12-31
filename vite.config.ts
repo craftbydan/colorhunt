@@ -14,5 +14,16 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     restoreMocks: true,
     exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**'],
+    coverage: {
+      provider: 'v8',
+      include: ['src/lib/**', 'src/db/**', 'src/components/**', 'src/routes/**'],
+      exclude: ['**/*.test.{ts,tsx}', 'src/main.tsx'],
+      thresholds: {
+        lines: 85,
+        functions: 85,
+        statements: 85,
+        branches: 80,
+      },
+    },
   },
 })

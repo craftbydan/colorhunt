@@ -7,16 +7,14 @@
 | 2 | Data model | done | afa88af | Installed `@types/culori@4.0.1`; 96 original seed palettes |
 | 3 | Core loop (browse, copy, favourite, create) | done | fb492d3 | 12/12 acceptance criteria pass; 14 test files / 69 tests |
 | 4 | Extra features (colour search, export formats, backup, harmony) | done | a31247e | 11/11 acceptance criteria pass; 17 test files / 116 tests |
-| 5 | Design pass (responsive at 390px and 1440px, light and dark) | in_progress | — | |
-| 6 | Testing and hardening | pending | — | |
+| 5 | Design pass (responsive at 390px and 1440px, light and dark) | done | d3bf2c6 | `@fontsource-variable/inter@6.0.2`, `@playwright/test@1.66.1`; both `dandesign-core` and `dandesign-assets` loaded; 19/19 unit files (125 tests) + E2E passing |
+| 6 | Testing and hardening | in_progress | — | |
 | 7 | Run locally | pending | — | |
 
 ## What exists now
-- Data layer (`src/lib/hex.ts`, `src/lib/color.ts`, `src/data/tags.ts`, `src/db/schema.ts`, `src/db/db.ts`, `src/db/palettes-repo.ts`, `src/db/favorites-repo.ts`, `src/data/seed-palettes.json`, `src/data/seed.ts`).
-- Extras: `src/lib/export-formats.ts`, `src/lib/color-ops.ts`, `src/lib/backup.ts`.
-- Full functional UI: `App.tsx`, `AppShell.tsx`, `PaletteCard.tsx`, `BrowsePage.tsx`, `LibraryPage.tsx`, `EditorPage.tsx`.
-- Routes: `/`, `/library` (`?tab=favourites|mine|backup`), `/palettes/new`, `/palettes/:id/edit`.
-- `npm run check` passes (17 test files, 116 tests).
+- Responsive, themed UI (neutral ink-and-paper + teal accent `#0F766E`/`#2DD4BF`), self-hosted Inter variable font, light/dark/system theme with pre-paint script in `index.html`.
+- Playwright configured with `mobile-390` and `desktop-1440` (`e2e/responsive.spec.ts`).
+- `npm run check` passes (19 test files, 125 tests) and `npm run e2e` passes (19 passed, 1 skipped).
 
 ## Waiting on you
 None — 100% local-only app with no API keys, accounts, or external services required.
@@ -28,3 +26,4 @@ None — 100% local-only app with no API keys, accounts, or external services re
 - `@testing-library/jest-dom` pinned to `6.9.1` (6.10.0 is deprecated on npm).
 - Added `.prettierignore` ignoring doc markdown files.
 - Installed `@types/culori@4.0.1`.
+- Added `exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**']` in `vite.config.ts` so Vitest skips Playwright specs.

@@ -16,16 +16,26 @@ function parseInput(input: CustomPaletteInput) {
   return parsed.data
 }
 
+function warnMalformedRow(row: unknown): void {
+  const id =
+    typeof row === 'object' && row !== null && 'id' in row && typeof row.id === 'string'
+      ? row.id
+      : 'unknown'
+  console.warn(`Skipped malformed custom palette row: ${id}`)
+}
+
 export async function listCustomPalettes(database: ColorHuntDB = db): Promise<CustomPalette[]> {
-  const rows = await database.customPalettes.orderBy('createdAt').reverse().toArray()
+  const rows = await database.customPalettes.toArray()
   const result: CustomPalette[] = []
   for (const row of rows) {
     const parsed = CustomPaletteSchema.safeParse(row)
     if (parsed.success) {
       result.push(parsed.data)
+    } else {
+      warnMalformedRow(row)
     }
   }
-  return result
+  return result.sort((a, b) => b.createdAt - a.createdAt)
 }
 
 export async function getCustomPalette(
@@ -37,7 +47,11 @@ export async function getCustomPalette(
     return undefined
   }
   const parsed = CustomPaletteSchema.safeParse(row)
-  return parsed.success ? parsed.data : undefined
+  if (!parsed.success) {
+    warnMalformedRow(row)
+    return undefined
+  }
+  return parsed.data
 }
 
 export async function createCustomPalette(
