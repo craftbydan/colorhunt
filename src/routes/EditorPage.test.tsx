@@ -1,0 +1,112 @@
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { routes } from '../App'
+import { resetDb } from '../db/db'
+import { createCustomPalette, getCustomPalette, listCustomPalettes } from '../db/palettes-repo'
+
+function renderAt(initialEntry: string) {
+  const router = createMemoryRouter(routes, {
+    initialEntries: [initialEntry],
+  })
+  render(<RouterProvider router={router} />)
+  return router
+}
+
+describe('EditorPage', () => {
+  beforeEach(async () => {
+    await resetDb()
+  })
+
+  it('creates a custom palette and navigates to My palettes', async () => {
+    const user = userEvent.setup()
+    const router = renderAt('/palettes/new')
+
+    await user.type(screen.getByLabelText('Name'), 'Dusk')
+    const c1 = screen.getByLabelText('Colour 1 hex')
+    await user.clear(c1)
+    await user.type(c1, 'abc')
+    await user.tab()
+    expect(c1).toHaveValue('#AABBCC')
+
+    await user.click(screen.getByRole('checkbox', { name: 'Sunset' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Warm' }))
+    await user.click(screen.getByRole('button', { name: 'Save palette' }))
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/library')
+      expect(router.state.location.search).toBe('?tab=mine')
+    })
+    expect(await screen.findByRole('heading', { name: 'Dusk' })).toBeInTheDocument()
+
+    const saved = await listCustomPalettes()
+    expect(saved).toHaveLength(1)
+    expect(saved[0]?.name).toBe('Dusk')
+    expect(saved[0]?.colors[0]).toBe('#AABBCC')
+    expect(saved[0]?.tags).toEqual(['sunset', 'warm'])
+  })
+
+  it('shows validation alerts and leaves DB empty on invalid input', async () => {
+    const user = userEvent.setup()
+    renderAt('/palettes/new')
+
+    const c2 = screen.getByLabelText('Colour 2 hex')
+    await user.clear(c2)
+    await user.type(c2, '#12G')
+    await user.click(screen.getByRole('button', { name: 'Save palette' }))
+
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('Enter a name (1–40 characters).')
+    expect(alert).toHaveTextContent('Colour 2 must be a hex like #1A2B3C.')
+    expect(await listCustomPalettes()).toHaveLength(0)
+  })
+
+  it('disables unchecked tag checkboxes once 3 tags are selected', async () => {
+    const user = userEvent.setup()
+    renderAt('/palettes/new')
+
+    await user.click(screen.getByRole('checkbox', { name: 'Pastel' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Warm' }))
+    await user.click(screen.getByRole('checkbox', { name: 'Ocean' }))
+
+    expect(screen.getByRole('checkbox', { name: 'Pastel' })).toBeEnabled()
+    expect(screen.getByRole('checkbox', { name: 'Dark' })).toBeDisabled()
+  })
+
+  it('prefills fields in edit mode and updates updatedAt on save', async () => {
+    const user = userEvent.setup()
+    const created = await createCustomPalette({
+      name: 'Morning',
+      colors: ['#112233', '#445566', '#778899', '#AABBCC'],
+      tags: ['light'],
+    })
+
+    const router = renderAt(`/palettes/${created.id}/edit`)
+
+    const nameInput = await screen.findByLabelText('Name')
+    expect(nameInput).toHaveValue('Morning')
+    expect(screen.getByLabelText('Colour 1 hex')).toHaveValue('#112233')
+
+    await user.clear(nameInput)
+    await user.type(nameInput, 'Morning Glow')
+    await user.click(screen.getByRole('button', { name: 'Save palette' }))
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe('/library')
+      expect(router.state.location.search).toBe('?tab=mine')
+    })
+
+    const updated = await getCustomPalette(created.id)
+    expect(updated?.name).toBe('Morning Glow')
+    expect(updated!.updatedAt).toBeGreaterThanOrEqual(created.updatedAt)
+  })
+
+  it('shows not found state when editing a missing palette', async () => {
+    renderAt('/palettes/c-missing/edit')
+
+    expect(await screen.findByRole('heading', { name: 'Palette not found.' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Save palette' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Back to library' })).toBeInTheDocument()
+  })
+})

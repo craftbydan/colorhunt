@@ -1,10 +1,40 @@
 import { render, screen } from '@testing-library/react'
-import { describe, expect, it } from 'vitest'
-import { App } from './App'
+import userEvent from '@testing-library/user-event'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { routes } from './App'
+import { resetDb } from './db/db'
 
-describe('App', () => {
-  it('renders the colorhunt heading', () => {
-    render(<App />)
-    expect(screen.getByRole('heading', { level: 1, name: 'colorhunt' })).toBeInTheDocument()
+function renderAt(initialEntry = '/') {
+  const router = createMemoryRouter(routes, {
+    initialEntries: [initialEntry],
+  })
+  render(<RouterProvider router={router} />)
+  return router
+}
+
+describe('App navigation', () => {
+  beforeEach(async () => {
+    await resetDb()
+  })
+
+  it('navigates between primary routes and tracks aria-current', async () => {
+    const user = userEvent.setup()
+    renderAt('/')
+
+    expect(screen.getByRole('heading', { name: 'Browse palettes' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Browse' })).toHaveAttribute('aria-current', 'page')
+
+    await user.click(screen.getByRole('link', { name: 'Library' }))
+    expect(await screen.findByRole('heading', { name: 'Library' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Library' })).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('link', { name: 'Browse' })).not.toHaveAttribute('aria-current')
+
+    await user.click(screen.getByRole('link', { name: 'New palette' }))
+    expect(await screen.findByRole('heading', { name: 'New palette' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'New palette' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
   })
 })
