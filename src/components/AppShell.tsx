@@ -1,10 +1,10 @@
-import { Library, Palette, Plus } from 'lucide-react'
+import { CalendarDays, History, Home, Palette, Users } from 'lucide-react'
 import { Link, NavLink, Outlet } from 'react-router'
 import { ThemeToggle } from './ThemeToggle'
 
 function navLinkClassName({ isActive }: { isActive: boolean }): string {
   return [
-    'inline-flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 rounded-md px-2 py-1.5 text-xs font-medium transition-colors duration-150 md:flex-row md:gap-2 md:px-3 md:py-2 md:text-sm',
+    'inline-flex min-h-11 min-w-11 flex-col items-center justify-center gap-0.5 rounded-md px-1 py-1.5 text-xs font-medium transition-colors duration-150 md:flex-row md:gap-2 md:px-3 md:py-2 md:text-sm',
     isActive ? 'bg-accent text-accent-text' : 'text-text-muted hover:bg-surface hover:text-text',
   ].join(' ')
 }
@@ -32,19 +32,27 @@ export function AppShell() {
 
           <nav
             aria-label="Primary"
-            className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-3 gap-1 border-t border-border bg-surface-raised p-1 md:static md:inset-auto md:z-auto md:flex md:items-center md:border-t-0 md:bg-transparent md:p-0"
+            className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-5 gap-1 border-t border-border bg-surface-raised p-1 md:static md:inset-auto md:z-auto md:flex md:items-center md:border-t-0 md:bg-transparent md:p-0"
           >
             <NavLink to="/" end className={navLinkClassName}>
+              <Home className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Home</span>
+            </NavLink>
+            <NavLink to="/solo" className={navLinkClassName}>
               <Palette className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Browse</span>
+              <span>Solo</span>
             </NavLink>
-            <NavLink to="/library" className={navLinkClassName}>
-              <Library className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>Library</span>
+            <NavLink to="/daily" className={navLinkClassName}>
+              <CalendarDays className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Daily</span>
             </NavLink>
-            <NavLink to="/palettes/new" className={navLinkClassName}>
-              <Plus className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>New palette</span>
+            <NavLink to="/friends" className={navLinkClassName}>
+              <Users className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>Friends</span>
+            </NavLink>
+            <NavLink to="/history" className={navLinkClassName}>
+              <History className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>History</span>
             </NavLink>
           </nav>
 

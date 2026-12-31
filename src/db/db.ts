@@ -1,9 +1,10 @@
 import Dexie, { type EntityTable } from 'dexie'
-import type { CustomPalette, Favorite } from './schema'
+import type { CustomPalette, Favorite, Setting } from './schema'
 
 export class ColorHuntDB extends Dexie {
   customPalettes!: EntityTable<CustomPalette, 'id'>
   favorites!: EntityTable<Favorite, 'paletteId'>
+  settings!: EntityTable<Setting, 'key'>
 
   constructor(name = 'colorhunt') {
     super(name)
@@ -11,6 +12,15 @@ export class ColorHuntDB extends Dexie {
       customPalettes: 'id, createdAt',
       favorites: 'paletteId, savedAt',
     })
+    this.version(2)
+      .stores({
+        customPalettes: 'id, createdAt',
+        favorites: 'paletteId, savedAt',
+        settings: 'key',
+      })
+      .upgrade(() => {
+        // v2 adds the settings table; existing v1 rows stay unchanged.
+      })
   }
 }
 
@@ -21,10 +31,17 @@ export function createDb(name = 'colorhunt'): ColorHuntDB {
 export const db = createDb()
 
 export async function resetDb(database: ColorHuntDB = db): Promise<void> {
-  await database.transaction('rw', database.customPalettes, database.favorites, async () => {
-    await database.customPalettes.clear()
-    await database.favorites.clear()
-  })
+  await database.transaction(
+    'rw',
+    database.customPalettes,
+    database.favorites,
+    database.settings,
+    async () => {
+      await database.customPalettes.clear()
+      await database.favorites.clear()
+      await database.settings.clear()
+    },
+  )
 }
 
 export type StorageCheckResult = { ok: true } | { ok: false; reason: string }

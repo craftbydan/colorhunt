@@ -1,147 +1,69 @@
 import { expect, test } from '@playwright/test'
 
-test.describe('core user flows', () => {
-  test.beforeEach(async ({ context }) => {
-    await context.grantPermissions(['clipboard-read', 'clipboard-write'])
-  })
-
-  test('browse, filter by Ocean, and copy swatch hex to clipboard', async ({ page }) => {
+test.describe('core game shell flows', () => {
+  test('first visit prompts for nickname, validates blank input, saves, and remembers across reload', async ({
+    page,
+  }) => {
     await page.goto('./')
-    await page.getByRole('button', { name: 'Ocean' }).click()
 
-    const firstSwatch = page.getByRole('article').first().locator('button').first()
-    await expect(firstSwatch).toBeVisible()
-    const label = await firstSwatch.getAttribute('aria-label')
-    expect(label).toMatch(/^Copy #[0-9A-F]{6}$/)
-    const expectedHex = label?.replace('Copy ', '') ?? ''
+    const dialog = page.getByRole('dialog', { name: 'Pick a nickname' })
+    await expect(dialog).toBeVisible()
+    await expect(dialog.getByText('Stored only on this device. No sign-up.')).toBeVisible()
 
-    await firstSwatch.click()
-    await expect(page.getByText(`Copied ${expectedHex}`)).toBeVisible()
-    const clipboardText = await page.evaluate(() => navigator.clipboard.readText())
-    expect(clipboardText).toBe(expectedHex)
-  })
+    // Failure case: blank nickname keeps dialog open and shows alert
+    await dialog.getByRole('button', { name: 'Save nickname' }).click()
+    await expect(dialog.getByRole('alert')).toHaveText('Enter a nickname (1–20 characters).')
+    await expect(dialog).toBeVisible()
 
-  test('favourite persists across reload and appears in Library Favourites', async ({ page }) => {
-    await page.goto('./')
-    const firstFav = page.getByRole('button', { name: 'Favourite palette' }).first()
-    await expect(firstFav).toHaveAttribute('aria-pressed', 'false')
+    // Happy path: save valid nickname
+    await dialog.getByLabel('Nickname').fill('Dan')
+    await dialog.getByRole('button', { name: 'Save nickname' }).click()
+    await expect(dialog).toBeHidden()
+    await expect(page.getByText('Playing as Dan')).toBeVisible()
 
-    await firstFav.click()
-    await expect(firstFav).toHaveAttribute('aria-pressed', 'true')
+    // Mode links visible on Home
+    await expect(page.getByRole('heading', { name: 'colorhunt' })).toBeVisible()
+    await expect(page.getByRole('link', { name: /Play solo/ })).toBeVisible()
+    await expect(page.getByRole('link', { name: /Daily colour/ })).toBeVisible()
+    await expect(page.getByRole('link', { name: /Play with friends/ })).toBeVisible()
+    await expect(page.getByRole('main').getByRole('link', { name: 'History' })).toBeVisible()
 
+    // Reload: nickname remembered, dialog not shown again
     await page.reload()
-    await expect(page.getByRole('button', { name: 'Favourite palette' }).first()).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
-
-    await page
-      .getByRole('navigation', { name: 'Primary' })
-      .getByRole('link', { name: 'Library' })
-      .click()
-    await expect(page.getByRole('article')).toHaveCount(1)
+    await expect(page.getByText('Playing as Dan')).toBeVisible()
+    await expect(page.getByRole('dialog', { name: 'Pick a nickname' })).toBeHidden()
   })
 
-  test('create, edit, and delete a custom palette', async ({ page }) => {
-    await page.goto('palettes/new')
-    await page.getByLabel('Name').fill('E2E Dusk')
-    await page.getByRole('button', { name: 'Save palette' }).click()
+  test('placeholder routes and room code render their headings', async ({ page }) => {
+    await page.goto('solo')
+    await expect(page.getByRole('heading', { name: 'Solo' })).toBeVisible()
+    await expect(page.getByText('Coming soon.')).toBeVisible()
 
-    await expect(page).toHaveURL(/\/library\?tab=mine$/)
-    await expect(page.getByRole('heading', { name: 'E2E Dusk' })).toBeVisible()
+    await page.goto('daily')
+    await expect(page.getByRole('heading', { name: 'Daily colour' })).toBeVisible()
+    await expect(page.getByText('Coming soon.')).toBeVisible()
 
-    await page.getByRole('link', { name: 'Edit E2E Dusk' }).click()
-    await expect(page.getByLabel('Name')).toHaveValue('E2E Dusk')
-    await page.getByLabel('Name').fill('E2E Twilight')
-    await page.getByRole('button', { name: 'Save palette' }).click()
+    await page.goto('friends')
+    await expect(page.getByRole('heading', { name: 'Play with friends' })).toBeVisible()
+    await expect(page.getByText('Coming soon.')).toBeVisible()
 
-    await expect(page).toHaveURL(/\/library\?tab=mine$/)
-    await expect(page.getByRole('heading', { name: 'E2E Twilight' })).toBeVisible()
+    await page.goto('r/ABCDE')
+    await expect(page.getByRole('heading', { name: 'Room' })).toBeVisible()
+    await expect(page.getByText('ABCDE')).toBeVisible()
+    await expect(page.getByText('Coming soon.')).toBeVisible()
 
-    await page.getByRole('button', { name: 'Delete E2E Twilight' }).click()
-    await page.getByRole('button', { name: 'Confirm delete' }).click()
-    await expect(page.getByRole('heading', { name: 'E2E Twilight' })).toHaveCount(0)
+    await page.goto('history')
+    await expect(page.getByRole('heading', { name: 'History' })).toBeVisible()
+    await expect(page.getByText('Coming soon.')).toBeVisible()
   })
 
-  test('backup round trip restores deleted custom palette', async ({ page }) => {
-    await page.goto('palettes/new')
-    await page.getByLabel('Name').fill('Backup Me')
-    await page.getByRole('button', { name: 'Save palette' }).click()
-    await expect(page.getByRole('heading', { name: 'Backup Me' })).toBeVisible()
-
-    await page.getByRole('button', { name: 'Favourite palette' }).first().click()
-    await expect(page.getByRole('button', { name: 'Favourite palette' }).first()).toHaveAttribute(
-      'aria-pressed',
-      'true',
-    )
-
-    await page
-      .getByRole('navigation', { name: 'Library sections' })
-      .getByRole('link', { name: 'Backup' })
-      .click()
-    const [download] = await Promise.all([
-      page.waitForEvent('download'),
-      page.getByRole('button', { name: 'Export backup' }).click(),
-    ])
-    const downloadPath = await download.path()
-    expect(downloadPath).not.toBeNull()
-
-    await page
-      .getByRole('navigation', { name: 'Library sections' })
-      .getByRole('link', { name: 'My palettes' })
-      .click()
-    await page.getByRole('button', { name: 'Delete Backup Me' }).click()
-    await page.getByRole('button', { name: 'Confirm delete' }).click()
-    await expect(page.getByRole('heading', { name: 'Backup Me' })).toHaveCount(0)
-
-    await page
-      .getByRole('navigation', { name: 'Library sections' })
-      .getByRole('link', { name: 'Backup' })
-      .click()
-    await page.getByLabel('Choose backup file').setInputFiles(downloadPath!)
-    await expect(page.getByRole('status')).toContainText('Imported 1 palettes')
-
-    await page
-      .getByRole('navigation', { name: 'Library sections' })
-      .getByRole('link', { name: 'My palettes' })
-      .click()
-    await expect(page.getByRole('heading', { name: 'Backup Me' })).toBeVisible()
-  })
-
-  test('invalid backup file shows alert and leaves data unchanged', async ({ page }) => {
-    await page.goto('palettes/new')
-    await page.getByLabel('Name').fill('Keep Me')
-    await page.getByRole('button', { name: 'Save palette' }).click()
-    await expect(page.getByRole('heading', { name: 'Keep Me' })).toBeVisible()
-
-    await page
-      .getByRole('navigation', { name: 'Library sections' })
-      .getByRole('link', { name: 'Backup' })
-      .click()
-    await page.getByLabel('Choose backup file').evaluate((input: HTMLInputElement) => {
-      const file = new File(['{"app":"other","version":99}'], 'bad.json', {
-        type: 'application/json',
-      })
-      const transfer = new DataTransfer()
-      transfer.items.add(file)
-      input.files = transfer.files
-      input.dispatchEvent(new Event('change', { bubbles: true }))
-    })
-
-    await expect(page.getByRole('alert')).toContainText("isn't a valid colorhunt backup")
-
-    await page
-      .getByRole('navigation', { name: 'Library sections' })
-      .getByRole('link', { name: 'My palettes' })
-      .click()
-    await expect(page.getByRole('article')).toHaveCount(1)
-    await expect(page.getByRole('heading', { name: 'Keep Me' })).toBeVisible()
-  })
-
-  test('unknown route renders Page not found', async ({ page }) => {
-    await page.goto('nope')
+  test('removed palette routes and unknown routes render Page not found', async ({ page }) => {
+    await page.goto('library')
     await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
-    await page.getByRole('link', { name: 'Browse palettes' }).click()
-    await expect(page.getByRole('heading', { name: 'Browse palettes' })).toBeVisible()
+    await page.getByRole('link', { name: 'Back to home' }).click()
+    await expect(page.getByRole('heading', { name: 'colorhunt' })).toBeVisible()
+
+    await page.goto('palettes/new')
+    await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
   })
 })

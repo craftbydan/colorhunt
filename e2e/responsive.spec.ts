@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-const URLS = ['./', 'library', 'library?tab=backup', 'palettes/new'] as const
+const URLS = ['./', 'solo', 'daily', 'friends', 'r/ABCDE', 'history'] as const
 
 test.describe('responsive layout and theme', () => {
   for (const path of URLS) {
@@ -15,32 +15,8 @@ test.describe('responsive layout and theme', () => {
     })
   }
 
-  test('browse grid has expected column count in the first row', async ({ page }, testInfo) => {
-    await page.goto('./')
-    const cards = page.getByRole('article')
-    await expect(cards.first()).toBeVisible()
-
-    const distinctLefts = await cards.evaluateAll((elements) => {
-      const firstTop = elements[0]?.getBoundingClientRect().top ?? 0
-      const lefts = new Set<number>()
-      for (const el of elements) {
-        const rect = el.getBoundingClientRect()
-        if (Math.abs(rect.top - firstTop) <= 4) {
-          lefts.add(Math.round(rect.left))
-        }
-      }
-      return lefts.size
-    })
-
-    if (testInfo.project.name === 'mobile-390') {
-      expect(distinctLefts).toBe(1)
-    } else {
-      expect(distinctLefts).toBe(4)
-    }
-  })
-
   test('primary nav sits at bottom on 390px and top on 1440px', async ({ page }, testInfo) => {
-    await page.goto('./')
+    await page.goto('solo')
     const nav = page.getByRole('navigation', { name: 'Primary' })
     await expect(nav).toBeVisible()
 
@@ -59,30 +35,19 @@ test.describe('responsive layout and theme', () => {
     }
   })
 
-  test('touch targets are at least 44x44 at 390px', async ({ page }, testInfo) => {
+  test('nav touch targets are at least 44x44 at 390px', async ({ page }, testInfo) => {
     if (testInfo.project.name !== 'mobile-390') {
       return
     }
-    await page.goto('./')
+    await page.goto('solo')
     const nav = page.getByRole('navigation', { name: 'Primary' })
     await expect(nav).toBeVisible()
-    const favButtons = page.getByRole('button', { name: 'Favourite palette' })
-    await expect(favButtons.first()).toBeVisible()
 
     const navTargets = nav.locator('a, button')
     const navCount = await navTargets.count()
+    expect(navCount).toBe(5)
     for (let i = 0; i < navCount; i++) {
       const box = await navTargets.nth(i).boundingBox()
-      expect(box).not.toBeNull()
-      if (box) {
-        expect(box.width).toBeGreaterThanOrEqual(44)
-        expect(box.height).toBeGreaterThanOrEqual(44)
-      }
-    }
-
-    const favCount = await favButtons.count()
-    for (let i = 0; i < favCount; i++) {
-      const box = await favButtons.nth(i).boundingBox()
       expect(box).not.toBeNull()
       if (box) {
         expect(box.width).toBeGreaterThanOrEqual(44)
@@ -95,43 +60,33 @@ test.describe('responsive layout and theme', () => {
     await page.addInitScript(() => {
       window.localStorage.setItem('colorhunt:theme', 'dark')
     })
-    await page.goto('./', { waitUntil: 'domcontentloaded' })
+    await page.goto('solo', { waitUntil: 'domcontentloaded' })
     const theme = await page.evaluate(() => document.documentElement.dataset.theme)
     expect(theme).toBe('dark')
   })
 
-  test('reduced motion clamps swatch transition duration', async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' })
+  test('keyboard focus on mode link shows outline >= 2px', async ({ page }) => {
     await page.goto('./')
-    const firstSwatch = page.getByRole('article').first().locator('button').first()
-    await expect(firstSwatch).toBeVisible()
+    const dialog = page.getByRole('dialog', { name: 'Pick a nickname' })
+    await expect(dialog).toBeVisible()
+    await dialog.getByLabel('Nickname').fill('Dan')
+    await dialog.getByRole('button', { name: 'Save nickname' }).click()
+    await expect(dialog).toBeHidden()
 
-    const durationSeconds = await firstSwatch.evaluate((el) => {
-      const raw = getComputedStyle(el).transitionDuration.split(',')[0]?.trim() ?? '0s'
-      if (raw.endsWith('ms')) {
-        return Number.parseFloat(raw) / 1000
-      }
-      return Number.parseFloat(raw)
-    })
-    expect(durationSeconds).toBeLessThanOrEqual(0.01)
-  })
-
-  test('keyboard focus on first swatch shows outline >= 2px', async ({ page }) => {
-    await page.goto('./')
-    const firstSwatch = page.getByRole('article').first().locator('button').first()
-    await expect(firstSwatch).toBeVisible()
+    const soloLink = page.getByRole('link', { name: /Play solo/ })
+    await expect(soloLink).toBeVisible()
 
     let focused = false
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 20; i++) {
       await page.keyboard.press('Tab')
-      focused = await firstSwatch.evaluate((el) => document.activeElement === el)
+      focused = await soloLink.evaluate((el) => document.activeElement === el)
       if (focused) {
         break
       }
     }
     expect(focused).toBe(true)
 
-    const outlineWidth = await firstSwatch.evaluate((el) =>
+    const outlineWidth = await soloLink.evaluate((el) =>
       Number.parseFloat(getComputedStyle(el).outlineWidth),
     )
     expect(outlineWidth).toBeGreaterThanOrEqual(2)

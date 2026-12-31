@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { SEED_PALETTES } from '../data/seed'
 import { contrastRatio, deltaE2000, lightness, readableTextOn } from './color'
+import type { Hex } from './hex'
 
 describe('deltaE2000', () => {
   it('returns 0 for identical colours', () => {
@@ -42,12 +42,27 @@ describe('readableTextOn', () => {
     expect(readableTextOn('#FFFF00')).toBe('#000000')
   })
 
-  it('achieves at least 4.5:1 contrast on every colour in SEED_PALETTES', () => {
-    for (const palette of SEED_PALETTES) {
-      for (const color of palette.colors) {
-        const fg = readableTextOn(color)
-        expect(contrastRatio(color, fg)).toBeGreaterThanOrEqual(4.5)
-      }
+  it('achieves at least 4.5:1 contrast across a range of sample colours', () => {
+    const samples: Hex[] = [
+      '#000000',
+      '#FFFFFF',
+      '#808080',
+      '#264653',
+      '#2A9D8F',
+      '#E9C46A',
+      '#E76F51',
+      '#FF0000',
+      '#00FF00',
+      '#0000FF',
+      '#7C3AED',
+      '#F59E0B',
+      '#0F766E',
+      '#1F2937',
+      '#E5E7EB',
+    ]
+    for (const color of samples) {
+      const fg = readableTextOn(color)
+      expect(contrastRatio(color, fg)).toBeGreaterThanOrEqual(4.5)
     }
   })
 })

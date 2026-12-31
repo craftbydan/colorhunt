@@ -8,7 +8,7 @@ export function NotFoundPage() {
         to="/"
         className="inline-flex min-h-11 items-center rounded-md bg-accent px-5 text-sm font-medium text-accent-text transition-opacity duration-150 hover:opacity-90"
       >
-        Browse palettes
+        Back to home
       </Link>
     </section>
   )

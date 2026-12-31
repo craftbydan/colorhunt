@@ -1,16 +1,18 @@
 # AGENTS.md — colorhunt
 
 ## Summary
-colorhunt is a single-user, local-only personal colour-palette web app. It clones the *function* of colorhunt.co, not its branding. You can browse a bundled library of 96+ original 4-colour palettes, filter by tag, find palettes by colour, copy any hex with one click, save favourites, create/edit/delete your own 4-colour palettes, copy a palette as CSS/JSON/Tailwind/plain text, and back up or restore your data as a JSON file.
+colorhunt is a **real-world colour hunt game** where the app picks a target colour with a human name, you find something nearby of that colour, photograph it, and see how close you got. Modes: **Solo**, **Daily colour** (one shared UTC colour worldwide), and **Play with friends** (peer-to-peer rooms).
 
-It runs on your machine only. There is no backend, auth, admin, payments, ads, analytics or network calls at runtime.
+There is no backend, accounts, auth, payments, ads or analytics. Player nickname and game settings are stored locally in IndexedDB. Static site deployed to GitHub Pages at `https://craftbydan.github.io/colorhunt/` with Vite `base: '/colorhunt/'`.
+
+Palette-only UI and repositories from v1 were removed in v2 prompt 9 and remain available in git history.
 
 ## Stack and why
 | Layer | Choice | Why |
 |---|---|---|
 | Build/dev | Vite | Fast dev server, static build, no server needed |
 | UI | React 19 + TypeScript (strict) | Mainstream, well-typed, easy to test |
-| Routing | React Router (data router, `createBrowserRouter`, imports from `react-router`) | Real URLs for filters and tabs; testable with `createMemoryRouter` |
+| Routing | React Router (data router, `createBrowserRouter`, imports from `react-router`) | Real URLs for modes and room codes; testable with `createMemoryRouter` |
 | Styling | Tailwind CSS 4 via `@tailwindcss/vite` | No config file or PostCSS step; design tokens live in CSS |
 | Storage | Dexie (IndexedDB) + `dexie-react-hooks` | Structured data, transactions, live queries; far more room than localStorage |
 | Colour maths | culori | Real colour spaces, ΔE2000, WCAG contrast, gamut mapping |
@@ -32,61 +34,59 @@ It runs on your machine only. There is no backend, auth, admin, payments, ads, a
 colorhunt/
 ├─ AGENTS.md
 ├─ prompts.md
-├─ README.md                  (prompt 7)
+├─ PROGRESS.md
+├─ README.md
+├─ LICENSE
 ├─ .env.example
-├─ .gitignore  .npmrc  .prettierrc.json
+├─ .gitignore  .npmrc  .prettierrc.json  .prettierignore
 ├─ package.json  package-lock.json
 ├─ index.html
-├─ vite.config.ts             (Vite + Vitest config)
+├─ vite.config.ts             (Vite + Vitest config, base: '/colorhunt/')
 ├─ playwright.config.ts
 ├─ eslint.config.js
 ├─ tsconfig.json  tsconfig.app.json  tsconfig.node.json
-├─ e2e/                       (Playwright specs)
+├─ e2e/                       (Playwright specs: flows, persistence, responsive, a11y, local-only)
 └─ src/
    ├─ main.tsx
-   ├─ App.tsx                 (exports `routes` + `App`)
+   ├─ App.tsx                 (exports `routes` + `App`, basename: import.meta.env.BASE_URL)
    ├─ index.css               (Tailwind import + design tokens)
-   ├─ components/             (AppShell, PaletteCard, ThemeToggle, Guards)
-   ├─ routes/                 (BrowsePage, LibraryPage, EditorPage, NotFoundPage)
-   ├─ lib/                    (hex, color, color-ops, clipboard, palette-filter, export-formats, backup, theme)
-   ├─ db/                     (schema, db, palettes-repo, favorites-repo)
-   ├─ data/                   (tags.ts, seed-palettes.json, seed.ts)
+   ├─ components/             (AppShell, NicknameDialog, ThemeToggle, Guards)
+   ├─ routes/                 (HomePage, SoloPage, DailyPage, FriendsPage, RoomPage, HistoryPage, NotFoundPage)
+   ├─ lib/                    (hex, color, clipboard, theme)
+   ├─ db/                     (schema, db, settings-repo)
    └─ test/                   (setup.ts, harness.test.ts)
 ```
 Tests sit next to the file they test (`hex.ts` → `hex.test.ts`).
 
 ## Data model
-**Conventions:** hex is always uppercase `#RRGGBB`. Seed ids are `s-001`…; custom ids are `c-<uuid>` from `crypto.randomUUID()`. Timestamps are `Date.now()` milliseconds.
+**Conventions:** hex is always uppercase `#RRGGBB`. Timestamps are `Date.now()` milliseconds.
 
 | Entity | Where | Fields |
 |---|---|---|
-| `SeedPalette` | `src/data/seed-palettes.json` (read-only, bundled) | `id`, `colors` (exactly 4 `Hex`), `tags` (1–3 `Tag`) |
-| `CustomPalette` | Dexie table `customPalettes` | `id`, `name` (1–40 chars, trimmed), `colors` (exactly 4 `Hex`), `tags` (0–3 unique `Tag`), `createdAt`, `updatedAt` |
-| `Favorite` | Dexie table `favorites` | `paletteId` (a seed or custom id), `savedAt` |
-| `Palette` (view type, not stored) | derived | `id`, `name?`, `colors`, `tags`, `source: 'seed' \| 'custom'` |
-| `Tag` | `src/data/tags.ts` | one of: `pastel`, `vivid`, `muted`, `warm`, `cool`, `earthy`, `dark`, `light`, `retro`, `nature`, `sunset`, `ocean` |
+| `Setting` | Dexie table `settings` (v2) | `key` (primary key), `value` (string). `key: 'nickname'` holds the trimmed 1–20 char player nickname. |
+| `CustomPalette` (legacy v1) | Dexie table `customPalettes` (kept untouched for v1→v2 migration) | `id`, `name`, `colors`, `tags`, `createdAt`, `updatedAt` |
+| `Favorite` (legacy v1) | Dexie table `favorites` (kept untouched for v1→v2 migration) | `paletteId`, `savedAt` |
 
-**Dexie schema, version 1** (never edit in place; any change is a new `db.version(n)` with an upgrade function):
-- `customPalettes: 'id, createdAt'`
-- `favorites: 'paletteId, savedAt'`
+**Dexie schema:**
+- **version 1** (never edit in place): `customPalettes: 'id, createdAt'`, `favorites: 'paletteId, savedAt'`
+- **version 2**: `customPalettes: 'id, createdAt'`, `favorites: 'paletteId, savedAt'`, `settings: 'key'` (upgrade preserves all v1 rows)
 
 **Other persistence:** `localStorage['colorhunt:theme']` holds `'system' | 'light' | 'dark'`. This is the only localStorage use.
 
-**Backup file (v1):** `{ app: 'colorhunt', version: 1, exportedAt: <ISO string>, customPalettes: CustomPalette[], favorites: Favorite[] }`. Maximum size is 2,000,000 bytes.
-
 **Integrity rules:**
-- Deleting a custom palette also deletes its favourite, in one transaction.
-- A favourite whose palette no longer exists is ignored on read.
 - A malformed stored row is skipped on read, never thrown.
+- Nickname is trimmed, 1–20 characters, validated with zod; invalid input throws `RepoError('INVALID_INPUT')`.
 
 ## Routes
 | Path | Page |
 |---|---|
-| `/` | Browse (`?tag=<Tag>&sort=featured\|lightest\|darkest&color=<RRGGBB>`) |
-| `/library` | Library (`?tab=favourites\|mine\|backup`; default `favourites`) |
-| `/palettes/new` | Editor (create) |
-| `/palettes/:id/edit` | Editor (edit a custom palette) |
-| `*` | Not found |
+| `/` | Home (`HomePage`) — mode picker + local nickname |
+| `/solo` | Solo (`SoloPage`) |
+| `/daily` | Daily colour (`DailyPage`) |
+| `/friends` | Play with friends (`FriendsPage`) |
+| `/r/:code` | Room (`RoomPage`) |
+| `/history` | History (`HistoryPage`) |
+| `*` | Not found (`NotFoundPage`) |
 
 ## Conventions
 - TypeScript strict. No `any`. No `// @ts-ignore`. Prefer `unknown` plus zod parsing at boundaries (file import, DB reads).
@@ -94,7 +94,7 @@ Tests sit next to the file they test (`hex.ts` → `hex.test.ts`).
 - Code identifiers use `color`. UI copy uses "colour" (British).
 - Repos take an optional trailing `database` argument (default: the singleton `db`) so tests can inject an isolated DB. Repos throw `RepoError` with `code: 'INVALID_INPUT' | 'NOT_FOUND'`. Callers catch it and show a message.
 - `useLiveQuery` returns `undefined` while loading. Handle "loading" separately from "empty".
-- Colour maths only through `src/lib/color.ts` and `src/lib/color-ops.ts` (wrappers over culori). Components never import culori directly.
+- Colour maths only through `src/lib/color.ts` (wrapper over culori). Components never import culori directly.
 - Tests: Vitest with explicit imports (`globals` is off). Query by role and accessible name. No snapshot tests. No `setTimeout`/`waitForTimeout` waits; use `findBy*`/`waitFor` or Playwright auto-waiting. Each behaviour needs a happy-path test and a failure-path test. Tests that touch the DB call `resetDb()` in `beforeEach`.
 - Copy-to-clipboard always goes through `copyText()`. It returns `false` on failure, and the UI always shows the failure.
 - Accessibility: every control has an accessible name, a visible `:focus-visible` style, and a ≥44×44px hit area at 390px. State is never conveyed by colour alone.
@@ -106,10 +106,10 @@ Tests sit next to the file they test (`hex.ts` → `hex.test.ts`).
 |---|---|---|
 | Install (first time) | `npm install` | creates `package-lock.json` |
 | Install (clean/reproducible) | `npm ci` | |
-| Dev server | `npm run dev` | http://localhost:5173 (`strictPort`; exits if busy) |
+| Dev server | `npm run dev` | http://localhost:5173/colorhunt/ (`strictPort`; exits if busy) |
 | Build | `npm run build` | `tsc -b && vite build` → `dist/` |
-| Preview build | `npm run preview` | http://localhost:4173 |
-| Build + serve | `npm run start` | prompt 7 |
+| Preview build | `npm run preview` | http://localhost:4173/colorhunt/ |
+| Build + serve | `npm run start` | builds and previews |
 | Type-check | `npm run typecheck` | `tsc -b` |
 | Lint | `npm run lint` | `eslint .`; `npm run lint:fix` to autofix |
 | Format | `npm run format` / `npm run format:check` | Prettier |
@@ -141,7 +141,6 @@ Tests sit next to the file they test (`hex.ts` → `hex.test.ts`).
 
 ## Don'ts
 - Don't add auth, accounts, payments, ads, analytics, telemetry, error-reporting services or any runtime network request.
-- Don't copy colorhunt.co branding, logo, wording, layout assets, palette data or code. Don't scrape it. Seed palettes are hand-authored and original.
 - Don't add dependencies that are not in the Use list without asking.
 - Don't use `--force`, `--legacy-peer-deps`, `eslint-disable` for real findings, or `@ts-ignore`.
 - Don't edit Dexie version 1 in place.

@@ -4,6 +4,7 @@ import { createMemoryRouter, RouterProvider } from 'react-router'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { routes } from './App'
 import { resetDb } from './db/db'
+import { setNickname } from './db/settings-repo'
 
 function renderAt(initialEntry = '/') {
   const router = createMemoryRouter(routes, {
@@ -16,48 +17,71 @@ function renderAt(initialEntry = '/') {
 describe('App navigation', () => {
   beforeEach(async () => {
     await resetDb()
+    await setNickname('Dan')
   })
 
   it('navigates between primary routes and tracks aria-current', async () => {
     const user = userEvent.setup()
     renderAt('/')
 
-    expect(screen.getByRole('heading', { name: 'Browse palettes' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Browse' })).toHaveAttribute('aria-current', 'page')
+    expect(await screen.findByRole('heading', { name: 'colorhunt' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Play solo/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Daily colour/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Play with friends/ })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
 
-    await user.click(screen.getByRole('link', { name: 'Library' }))
-    expect(await screen.findByRole('heading', { name: 'Library' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Library' })).toHaveAttribute('aria-current', 'page')
-    expect(screen.getByRole('link', { name: 'Browse' })).not.toHaveAttribute('aria-current')
+    const nav = screen.getByRole('navigation', { name: 'Primary' })
 
-    await user.click(screen.getByRole('link', { name: 'New palette' }))
-    expect(await screen.findByRole('heading', { name: 'New palette' })).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'New palette' })).toHaveAttribute(
-      'aria-current',
-      'page',
-    )
+    await user.click(nav.querySelector('a[href="/solo"]')!)
+    expect(await screen.findByRole('heading', { name: 'Solo' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Solo' })).toHaveAttribute('aria-current', 'page')
+
+    await user.click(nav.querySelector('a[href="/daily"]')!)
+    expect(await screen.findByRole('heading', { name: 'Daily colour' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Daily' })).toHaveAttribute('aria-current', 'page')
+
+    await user.click(nav.querySelector('a[href="/friends"]')!)
+    expect(await screen.findByRole('heading', { name: 'Play with friends' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Friends' })).toHaveAttribute('aria-current', 'page')
+
+    await user.click(nav.querySelector('a[href="/history"]')!)
+    expect(await screen.findByRole('heading', { name: 'History' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'History' })).toHaveAttribute('aria-current', 'page')
   })
 
-  it('renders NotFoundPage for unknown paths and links back to Browse', async () => {
+  it('renders RoomPage with the room code from params', async () => {
+    renderAt('/r/ABCDE')
+
+    expect(await screen.findByRole('heading', { name: 'Room' })).toBeInTheDocument()
+    expect(screen.getByText('ABCDE')).toBeInTheDocument()
+    expect(screen.getByText('Coming soon.')).toBeInTheDocument()
+  })
+
+  it('renders NotFoundPage for removed palette URLs and unknown paths', async () => {
     const user = userEvent.setup()
-    const router = renderAt('/nope')
+    const router = renderAt('/library')
 
     expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
-    await user.click(screen.getByRole('link', { name: 'Browse palettes' }))
+    await user.click(screen.getByRole('link', { name: 'Back to home' }))
 
-    expect(await screen.findByRole('heading', { name: 'Browse palettes' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'colorhunt' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/')
+  })
+
+  it('renders NotFoundPage for /palettes/new', async () => {
+    renderAt('/palettes/new')
+    expect(await screen.findByRole('heading', { name: 'Page not found' })).toBeInTheDocument()
   })
 
   it('renders under the configured basename', async () => {
     const basename = import.meta.env.BASE_URL
     const router = createMemoryRouter(routes, {
       basename,
-      initialEntries: [`${basename}library`],
+      initialEntries: [`${basename}daily`],
     })
     render(<RouterProvider router={router} />)
 
-    expect(await screen.findByRole('heading', { name: 'Library' })).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/library')
+    expect(await screen.findByRole('heading', { name: 'Daily colour' })).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/daily')
   })
 })

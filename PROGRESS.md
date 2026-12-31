@@ -10,9 +10,9 @@
 | 5 | Design pass (responsive at 390px and 1440px, light and dark) | done | d3bf2c6 | `@fontsource-variable/inter@6.0.2`, `@playwright/test@1.66.1`; both design skills loaded |
 | 6 | Testing and hardening | done | 0c0cbf7 | `@axe-core/playwright@4.14.1`; 96.07% line coverage; 52/52 E2E + axe pass, 0 skipped |
 | 7 | Run locally | done | 8a25e0b | `.npmrc`, `start`, `e2e:preview`, localhost-only, `local-only.spec.ts`, `persistence.spec.ts`, `README.md`; 58/58 E2E pass on both dev & preview |
-| 8 | Deploy to GitHub Pages, MIT licence and game README | done | — | `/colorhunt/` base, `404.html` fallback, MIT `LICENSE`, game `README.md`, placeholder `docs/screenshot.png` |
-| 9 | Pivot to the game shell, routes and nickname | in_progress | — | |
-| 10 | Target colours, names, seeded randomness and the daily colour | pending | | |
+| 8 | Deploy to GitHub Pages, MIT licence and game README | done | 383abe3 | `/colorhunt/` base, `404.html` fallback, MIT `LICENSE`, game `README.md`, placeholder `docs/screenshot.png` |
+| 9 | Pivot to the game shell, routes and nickname | done | — | Game shell routes, Dexie v2 `settings`, local nickname dialog, removed v1 palette-only files (listed below); 56/56 E2E pass |
+| 10 | Target colours, names, seeded randomness and the daily colour | in_progress | — | |
 | 11 | Camera capture, reticle sampling and fallbacks | pending | | |
 | 12 | Scoring, attempts and the results screen | pending | | |
 | 13 | Design refresh with curated libraries and motion | pending | | |
@@ -23,8 +23,23 @@
 | 18 | Final testing, hardening, screenshot and README | pending | | |
 
 ## What exists now
-- Complete local-only `colorhunt` web app: 96 original 4-colour palettes, tag filter, lightness sort, ΔE2000 colour search, one-click hex & CSS/JSON/Tailwind/text export, favourites, custom palette CRUD with OKLCH harmony generator, JSON backup export/import, light/dark/system theme with self-hosted Inter font, responsive 390px & 1440px layouts, error boundary, storage gate, corrupt-row skipping, and `README.md`.
-- Verification: `npm run check` passes (20 unit test files, 132 tests, build clean), `npm run test:coverage` passes (95.97% stmts / 89.47% branches / 95.56% funcs / 96.07% lines), `npm run e2e` passes (58/58), `E2E_TARGET=preview npm run e2e` passes (58/58), zero axe violations, zero external requests.
+- Game shell for `colorhunt` with routes `/` (Home), `/solo`, `/daily`, `/friends`, `/r/:code`, `/history`, and `*` (`NotFoundPage`).
+- Dexie v2 with `settings: 'key'` while keeping v1 `customPalettes` and `favorites` tables intact (with v1→v2 migration test).
+- Local nickname prompt (`NicknameDialog`) on first visit with zod validation (1–20 chars trimmed) and `Change nickname` flow on Home.
+- Responsive `AppShell` with 5-item bottom bar at 390px and top nav at 1440px, light/dark/system `ThemeToggle`, error boundary, and storage gate.
+
+## Removed in Prompt 9 (kept in git history)
+- `src/routes/BrowsePage.tsx`, `src/routes/BrowsePage.test.tsx`
+- `src/routes/LibraryPage.tsx`, `src/routes/LibraryPage.test.tsx`
+- `src/routes/EditorPage.tsx`, `src/routes/EditorPage.test.tsx`
+- `src/components/PaletteCard.tsx`, `src/components/PaletteCard.test.tsx`
+- `src/lib/palette-filter.ts`, `src/lib/palette-filter.test.ts`
+- `src/lib/export-formats.ts`, `src/lib/export-formats.test.ts`
+- `src/lib/backup.ts`, `src/lib/backup.test.ts`
+- `src/lib/color-ops.ts`, `src/lib/color-ops.test.ts`
+- `src/db/palettes-repo.ts`, `src/db/palettes-repo.test.ts`
+- `src/db/favorites-repo.ts`, `src/db/favorites-repo.test.ts`
+- `src/data/` (`tags.ts`, `seed.ts`, `seed.test.ts`, `seed-palettes.json`)
 
 ## Waiting on you
 None — 100% local-only app with no API keys, accounts, or external services required.
@@ -38,3 +53,5 @@ None — 100% local-only app with no API keys, accounts, or external services re
 - Installed `@types/culori@4.0.1`.
 - Added `exclude: ['**/node_modules/**', '**/dist/**', 'e2e/**']` in `vite.config.ts` so Vitest skips Playwright specs.
 - Replaced `test.skip` in `e2e/responsive.spec.ts` with a conditional guard so zero `test.skip` calls exist.
+- Inlined the legacy v1 tag list inside `src/db/schema.ts` so `src/data/` could be removed while keeping Dexie v1 table types intact.
+- Updated `src/lib/color.test.ts` to test `readableTextOn` against a static sample colour list instead of `SEED_PALETTES`.

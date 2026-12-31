@@ -1,11 +1,26 @@
 import { z } from 'zod'
-import { TAGS, type Tag } from '../data/tags'
 import { isHex, normalizeHex, type Hex } from '../lib/hex'
 
 export type { Hex }
 
 export const MAX_NAME_LENGTH = 40
 export const MAX_TAGS = 3
+
+// Legacy v1 tag list retained for Dexie version(1) customPalettes type compatibility.
+const LEGACY_TAGS = [
+  'pastel',
+  'vivid',
+  'muted',
+  'warm',
+  'cool',
+  'earthy',
+  'dark',
+  'light',
+  'retro',
+  'nature',
+  'sunset',
+  'ocean',
+] as const
 
 export const HexSchema = z.string().refine(isHex, {
   message: 'Must be an uppercase #RRGGBB hex colour',
@@ -23,7 +38,7 @@ export const HexInputSchema = z.string().transform((value, ctx) => {
   return normalized
 })
 
-export const TagSchema = z.enum(TAGS)
+export const TagSchema = z.enum(LEGACY_TAGS)
 
 export const PaletteColorsSchema = z.tuple([HexSchema, HexSchema, HexSchema, HexSchema])
 
@@ -87,13 +102,12 @@ export const FavoriteSchema = z.object({
 
 export type Favorite = z.output<typeof FavoriteSchema>
 
-export interface Palette {
-  id: string
-  name?: string
-  colors: PaletteColors
-  tags: Tag[]
-  source: 'seed' | 'custom'
-}
+export const SettingSchema = z.object({
+  key: z.string().min(1),
+  value: z.string(),
+})
+
+export type Setting = z.output<typeof SettingSchema>
 
 export type RepoErrorCode = 'INVALID_INPUT' | 'NOT_FOUND'
 

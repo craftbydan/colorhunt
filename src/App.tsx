@@ -2,10 +2,13 @@ import { createBrowserRouter, type RouteObject } from 'react-router'
 import { RouterProvider } from 'react-router/dom'
 import { AppShell } from './components/AppShell'
 import { ErrorBoundary, ErrorFallback, StorageGate } from './components/Guards'
-import { BrowsePage } from './routes/BrowsePage'
-import { EditorPage } from './routes/EditorPage'
-import { LibraryPage } from './routes/LibraryPage'
+import { DailyPage } from './routes/DailyPage'
+import { FriendsPage } from './routes/FriendsPage'
+import { HistoryPage } from './routes/HistoryPage'
+import { HomePage } from './routes/HomePage'
 import { NotFoundPage } from './routes/NotFoundPage'
+import { RoomPage } from './routes/RoomPage'
+import { SoloPage } from './routes/SoloPage'
 
 export const routes: RouteObject[] = [
   {
@@ -13,10 +16,12 @@ export const routes: RouteObject[] = [
     element: <AppShell />,
     errorElement: <ErrorFallback />,
     children: [
-      { index: true, element: <BrowsePage /> },
-      { path: 'library', element: <LibraryPage /> },
-      { path: 'palettes/new', element: <EditorPage /> },
-      { path: 'palettes/:id/edit', element: <EditorPage /> },
+      { index: true, element: <HomePage /> },
+      { path: 'solo', element: <SoloPage /> },
+      { path: 'daily', element: <DailyPage /> },
+      { path: 'friends', element: <FriendsPage /> },
+      { path: 'r/:code', element: <RoomPage /> },
+      { path: 'history', element: <HistoryPage /> },
       { path: '*', element: <NotFoundPage /> },
     ],
   },

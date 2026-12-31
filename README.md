@@ -10,11 +10,20 @@ Screenshot coming soon.
 
 ## How to play
 
-1. Receive a target colour with a human-readable name.
-2. Find something nearby of that colour and photograph it.
-3. Score points based on how closely your photo matches the target colour.
+1. Pick a local nickname (stored only on this device, no sign-up).
+2. Choose a mode: **Play solo**, **Daily colour**, or **Play with friends**.
+3. Find something nearby that matches the target colour, photograph it, and see how close you got.
 
-Modes—Solo, With friends (peer-to-peer rooms), and Global daily colour—arrive during v2. No backend or accounts are required.
+Camera capture, scoring, rooms, and history are being added across the v2 prompts. No backend or accounts are required.
+
+## Routes
+
+- `/` — Home (mode picker and local nickname)
+- `/solo` — Solo mode (coming soon)
+- `/daily` — Daily colour (coming soon)
+- `/friends` — Play with friends (coming soon)
+- `/r/:code` — Room screen (coming soon)
+- `/history` — History (coming soon)
 
 ## Run locally
 
